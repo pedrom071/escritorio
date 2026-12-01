@@ -63,18 +63,42 @@
     {
       "id": "seguimiento",
       "destacado": true,
-      "iniciales": "Sd",
-      "sello": "ia",
-      "tipo": "Herramienta · Deporte",
-      "estado": "uso",
+      "categoria": "herramientas",
+      "estado": "personal",
       "nombre": "Seguimiento diario y panel Garmin",
+      "iniciales": "Sd",
       "descripcion": "Una app para registrar cada día comidas, entrenamientos y pasos. Claude estima calorías y proteína a partir de lo que escribo, y mi reloj Garmin alimenta un panel que se actualiza solo cada semana.",
+      "mostrarComo": true,
       "comoLoHice": "La fuimos armando por partes y ajustando con el uso: sumar la bicicleta, separar el trote por zonas, contar los pasos aunque la caminata no quede como actividad.",
       "acciones": [
         {
-          "tipo": "prompt",
+          "copiar": "Quiero armar una app web simple de seguimiento diario para mi entrenamiento y alimentación.\n- Hoy: registrar comidas (escribo en palabras lo que comí y la IA estima calorías y proteína, que puedo corregir), entrenamientos (tipo, duración, zona), pasos, peso y cintura.\n- Semana: promedios contra mis metas, sesiones hechas contra las planificadas y un gráfico simple.\n- Progreso: peso y cintura con promedio de 7 días, metas editables y descarga en CSV.\n- Un botón de revisión semanal que lea mi semana y proponga un solo ajuste.\nEmpieza con una versión mínima que pueda usar desde el celular hoy mismo; después sumamos lo demás.",
           "texto": "Copiar el prompt para armar la tuya",
-          "copiar": "Quiero armar una app web simple de seguimiento diario para mi entrenamiento y alimentación.\n- Hoy: registrar comidas (escribo en palabras lo que comí y la IA estima calorías y proteína, que puedo corregir), entrenamientos (tipo, duración, zona), pasos, peso y cintura.\n- Semana: promedios contra mis metas, sesiones hechas contra las planificadas y un gráfico simple.\n- Progreso: peso y cintura con promedio de 7 días, metas editables y descarga en CSV.\n- Un botón de revisión semanal que lea mi semana y proponga un solo ajuste.\nEmpieza con una versión mínima que pueda usar desde el celular hoy mismo; después sumamos lo demás."
+          "tipo": "prompt"
+        }
+      ],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
+        },
+        {
+          "fondo": "claro",
+          "items": "Comidas: escribo lo que comí y Claude estima calorías y proteína\nEntrenamientos por tipo y zona de pulso\nPasos, peso y cintura\nUna revisión cada semana, con un solo ajuste",
+          "tipo": "pasos",
+          "titulo": "Qué registra"
+        },
+        {
+          "fondo": "acento",
+          "texto": "[Una o dos líneas tuyas.]",
+          "tipo": "texto",
+          "titulo": "Por qué lo armé"
+        },
+        {
+          "fondo": "oscuro",
+          "texto": "[Captura de la app, sin tus datos]",
+          "tipo": "imagen",
+          "titulo": "Así se ve"
         }
       ],
       "ultimaVersion": "Noviembre 2026"
@@ -82,18 +106,30 @@
     {
       "id": "polymarket",
       "destacado": true,
-      "iniciales": "Pm",
-      "sello": "ia",
-      "tipo": "Herramienta · Datos",
+      "categoria": "herramientas",
       "estado": "desarrollo",
       "nombre": "Monitor de Polymarket",
+      "iniciales": "Pm",
       "descripcion": "Vigila mercados de predicción y avisa cuando una probabilidad salta de golpe. Además simula qué habría pasado si hubiera seguido cada alerta, para saber si el motor sirve antes de usarlo.",
+      "mostrarComo": true,
       "comoLoHice": "Corre en mi computador, con avisos al celular y un panel local que explica cómo funciona. Por ahora en prueba, sin pagar nada.",
       "acciones": [
         {
-          "tipo": "prompt",
+          "copiar": "Quiero un monitor de mercados de predicción (por ejemplo Polymarket) que corra en mi computador.\n- Revisa cada cierto tiempo los mercados que elija y detecta saltos bruscos de probabilidad.\n- Me avisa al celular (por ejemplo con ntfy) solo cuando el salto supera un umbral que yo defino.\n- Registra cada alerta y simula qué habría pasado si hubiera seguido la señal, siempre en %, para saber si el motor sirve antes de arriesgar nada.\n- Un panel local, fácil de leer, que explique cómo funciona y muestre los resultados acumulados.\nSin servicios pagados por ahora.",
           "texto": "Copiar el prompt",
-          "copiar": "Quiero un monitor de mercados de predicción (por ejemplo Polymarket) que corra en mi computador.\n- Revisa cada cierto tiempo los mercados que elija y detecta saltos bruscos de probabilidad.\n- Me avisa al celular (por ejemplo con ntfy) solo cuando el salto supera un umbral que yo defino.\n- Registra cada alerta y simula qué habría pasado si hubiera seguido la señal, siempre en %, para saber si el motor sirve antes de arriesgar nada.\n- Un panel local, fácil de leer, que explique cómo funciona y muestre los resultados acumulados.\nSin servicios pagados por ahora."
+          "tipo": "prompt"
+        }
+      ],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
+        },
+        {
+          "fondo": "claro",
+          "items": "Vigila los mercados que elijo\nDetecta cuando una probabilidad salta sobre un umbral\nAvisa al celular\nRegistra cada alerta y simula el resultado, en %",
+          "tipo": "pasos",
+          "titulo": "Cómo funciona"
         }
       ],
       "ultimaVersion": "Noviembre 2026"
@@ -101,18 +137,30 @@
     {
       "id": "portafolio",
       "destacado": true,
-      "iniciales": "Pf",
-      "sello": "ia",
-      "tipo": "Plantilla · Finanzas",
-      "estado": "uso",
+      "categoria": "herramientas",
+      "estado": "personal",
       "nombre": "Seguimiento de inversiones",
+      "iniciales": "Pf",
       "descripcion": "La estructura con que sigo mis inversiones: un portafolio objetivo, un límite de caída que fijo yo, una revisión diaria que solo avisa si algo se sale de rango y una revisión completa cada semana. Claude propone; yo decido.",
+      "mostrarComo": true,
       "comoLoHice": "Comparto la estructura, no mis números. La plantilla deja en blanco lo que cada uno debe definir.",
       "acciones": [
         {
-          "tipo": "prompt",
+          "copiar": "Ayúdame a seguir mis inversiones con estas reglas (yo pongo los números):\n1. Portafolio objetivo: [lista de instrumentos y % de cada uno, por tipo de riesgo].\n2. Caída máxima que tolero en la cartera completa sin vender: [ej. −20%].\n3. Revisión diaria silenciosa: solo avísame si algo se sale de rango o pasa algo relevante.\n4. Revisión semanal completa: cómo va cada parte contra el objetivo y qué haría con mi próximo aporte para volver al equilibrio.\n5. Ideas nuevas: si aparece algo que valga la pena, inclúyelo en el análisis, con pros y contras.\nTú propones; yo decido y doy el OK antes de cualquier movimiento. Esto no es asesoría financiera.",
           "texto": "Llevarse la plantilla",
-          "copiar": "Ayúdame a seguir mis inversiones con estas reglas (yo pongo los números):\n1. Portafolio objetivo: [lista de instrumentos y % de cada uno, por tipo de riesgo].\n2. Caída máxima que tolero en la cartera completa sin vender: [ej. −20%].\n3. Revisión diaria silenciosa: solo avísame si algo se sale de rango o pasa algo relevante.\n4. Revisión semanal completa: cómo va cada parte contra el objetivo y qué haría con mi próximo aporte para volver al equilibrio.\n5. Ideas nuevas: si aparece algo que valga la pena, inclúyelo en el análisis, con pros y contras.\nTú propones; yo decido y doy el OK antes de cualquier movimiento. Esto no es asesoría financiera."
+          "tipo": "prompt"
+        }
+      ],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
+        },
+        {
+          "fondo": "claro",
+          "items": "Un portafolio objetivo, por tipo de riesgo\nUn límite de caída que fijo yo\nRevisión diaria silenciosa: solo avisa si algo se sale de rango\nRevisión completa cada semana\nClaude propone; yo decido",
+          "tipo": "pasos",
+          "titulo": "La estructura"
         }
       ],
       "ultimaVersion": "Noviembre 2026"
@@ -120,31 +168,43 @@
     {
       "id": "maquina",
       "destacado": true,
-      "iniciales": "Me",
-      "sello": "ia",
-      "tipo": "Herramienta · Escritura",
+      "categoria": "herramientas",
       "estado": "desarrollo",
       "nombre": "Máquina de escribir",
+      "iniciales": "Me",
       "descripcion": "Un editor para textos largos, con un revisor con IA y una ficha del proyecto (personajes, lugares, reglas) que mantiene todo coherente. La estoy convirtiendo en una app que cualquiera pueda usar.",
+      "mostrarComo": true,
       "comoLoHice": "Nació de una necesidad propia al escribir. La IA revisa coherencia y estilo; no escribe por mí.",
       "acciones": [],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
+        }
+      ],
       "ultimaVersion": ""
     },
     {
       "id": "agenda",
       "destacado": true,
-      "iniciales": "Ag",
-      "sello": "piensa",
-      "tipo": "Herramienta · P!ensa",
+      "categoria": "herramientas",
       "estado": "uso",
       "nombre": "Agendador de entrevistas",
+      "iniciales": "Ag",
       "descripcion": "Un sistema propio para agendar entrevistas y reuniones: se configuran los horarios, se comparte un enlace y cada persona reserva en lo que va quedando libre, con invitación por correo. Lo estrenamos en Jóvenes Líderes P!ensa 2026.",
+      "mostrarComo": true,
       "comoLoHice": "Por detrás, Google Apps Script, una planilla y Google Calendar; la página está en GitHub Pages. Se adapta a los colores de cada programa.",
       "acciones": [
         {
-          "tipo": "codigo",
+          "enlace": "https://github.com/pedrom071/piensa/tree/main/agenda",
           "texto": "Ver el código",
-          "enlace": "https://github.com/pedrom071/piensa/tree/main/agenda"
+          "tipo": "codigo"
+        }
+      ],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
         }
       ],
       "ultimaVersion": "Noviembre 2026"
@@ -152,31 +212,73 @@
     {
       "id": "natalidad",
       "destacado": true,
-      "iniciales": "Na",
-      "sello": "piensa",
-      "tipo": "Investigación · P!ensa",
+      "categoria": "investigacion",
       "estado": "investigacion",
       "nombre": "Natalidad y cambio demográfico",
+      "iniciales": "Na",
       "descripcion": "Datos y evidencia sobre la caída de la natalidad en Chile y la región, y dónde poner el foco. Lo llevé a una mesa regional sobre natalidad y lo estoy convirtiendo en columna.",
-      "comoLoHice": "Claude me ayudó a reunir y ordenar evidencia de Chile, la región y la OCDE. El relato y las conclusiones son míos.",
+      "mostrarComo": false,
+      "comoLoHice": "",
       "acciones": [],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
+        },
+        {
+          "cifra": "[Cifra]",
+          "fondo": "claro",
+          "tipo": "cifra",
+          "titulo": "[Tasa de fecundidad en Chile, con año y fuente]"
+        },
+        {
+          "fondo": "acento",
+          "texto": "En Chile no es necesariamente falta de deseo de tener hijos: cambió lo que entendemos por éxito y se postergó formar familia.",
+          "tipo": "texto",
+          "titulo": "Dónde pongo el foco"
+        }
+      ],
       "ultimaVersion": "Noviembre 2026"
     },
     {
       "id": "salud",
       "destacado": true,
-      "iniciales": "Sa",
-      "sello": "piensa",
-      "tipo": "Investigación · Observatorio",
+      "categoria": "investigacion",
       "estado": "publicado",
       "nombre": "¿Quién sostiene la salud mental en las comunas?",
+      "iniciales": "Sa",
       "descripcion": "La dotación de personal de salud municipal en las 38 comunas de la Región de Valparaíso, consolidada en un boletín de política pública.",
-      "comoLoHice": "Juntar y limpiar los datos de cada comuna fue la mayor parte del trabajo; Claude ayudó a ordenarlos, revisar y visualizar.",
+      "mostrarComo": false,
+      "comoLoHice": "",
       "acciones": [
         {
-          "tipo": "leer",
+          "enlace": "#",
           "texto": "[Enlace al boletín]",
-          "enlace": "#"
+          "tipo": "leer"
+        }
+      ],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
+        },
+        {
+          "cifra": "38",
+          "fondo": "claro",
+          "texto": "La dotación de personal de salud municipal, consolidada comuna por comuna.",
+          "tipo": "cifra",
+          "titulo": "comunas de la Región de Valparaíso"
+        },
+        {
+          "fondo": "acento",
+          "texto": "[Dos o tres hallazgos del boletín.]",
+          "tipo": "texto",
+          "titulo": "Qué encontramos"
+        },
+        {
+          "fondo": "claro",
+          "texto": "[Un gráfico del boletín]",
+          "tipo": "imagen"
         }
       ],
       "ultimaVersion": "[Fecha de publicación]"
@@ -184,23 +286,35 @@
     {
       "id": "sitio",
       "destacado": true,
-      "iniciales": "Es",
-      "sello": "ia",
-      "tipo": "Sitio · Este escritorio",
-      "estado": "uso",
+      "categoria": "herramientas",
+      "estado": "publicado",
       "nombre": "Este escritorio",
+      "iniciales": "Es",
       "descripcion": "Mi sitio, pensado como una habitación: cada objeto abre una parte de lo que hago. La luz sigue al sol de Valparaíso y el sonido se genera en el navegador.",
+      "mostrarComo": true,
       "comoLoHice": "Lo construí conversando con Claude: las fotos con IA, la cámara al sentarse, la luz y el sonido. El texto vive en un solo archivo que actualizo conversando.",
       "acciones": [
         {
-          "tipo": "codigo",
+          "enlace": "https://github.com/pedrom071/escritorio",
           "texto": "Ver el código",
-          "enlace": "https://github.com/pedrom071/escritorio"
+          "tipo": "codigo"
         },
         {
-          "tipo": "prompt",
+          "copiar": "Quiero un sitio personal que no sea una lista de enlaces: una habitación en primera persona, mi escritorio, donde cada objeto abre una parte de lo que hago (proyectos, columnas, en qué ando, contacto).\n- Fotos generadas con IA de la misma escena: de pie y sentado, de día y de noche, alineadas entre sí.\n- La luz sigue la hora real de mi ciudad y hay sonido ambiente que se puede apagar.\n- Todo el texto vive en un archivo (contenido.json) para actualizarlo sin tocar el diseño.\n- Publicado gratis en GitHub Pages.\nVamos por partes: primero una maqueta navegable, después el sitio real.",
           "texto": "Copiar el prompt inicial",
-          "copiar": "Quiero un sitio personal que no sea una lista de enlaces: una habitación en primera persona, mi escritorio, donde cada objeto abre una parte de lo que hago (proyectos, columnas, en qué ando, contacto).\n- Fotos generadas con IA de la misma escena: de pie y sentado, de día y de noche, alineadas entre sí.\n- La luz sigue la hora real de mi ciudad y hay sonido ambiente que se puede apagar.\n- Todo el texto vive en un archivo (contenido.json) para actualizarlo sin tocar el diseño.\n- Publicado gratis en GitHub Pages.\nVamos por partes: primero una maqueta navegable, después el sitio real."
+          "tipo": "prompt"
+        }
+      ],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
+        },
+        {
+          "fondo": "claro",
+          "items": "Fotos de la misma habitación hechas con IA: de pie y sentado, de día y de noche\nLa luz sigue al sol real de Valparaíso\nEl sonido se genera en el navegador\nTodo el texto vive en un solo archivo",
+          "tipo": "pasos",
+          "titulo": "Cómo está hecho"
         }
       ],
       "ultimaVersion": "Diciembre 2026"
@@ -208,53 +322,77 @@
     {
       "id": "cuentos",
       "destacado": false,
-      "iniciales": "Bp",
-      "sello": "personal",
-      "tipo": "Escritura · Con mi papá",
+      "categoria": "escritura",
       "estado": "desarrollo",
       "nombre": "Bajo el Peumo",
+      "iniciales": "Bp",
       "descripcion": "Cuentos en verso para niños de 3 a 6 años, sobre los animales y la naturaleza de Chile. Yo escribo y mi papá dibuja. Ya hay un primer cuento bosquejado y viene el del queltehue.",
+      "mostrarComo": true,
       "comoLoHice": "Claude me ayuda a revisar ritmo y rima y a pensar la marca de la saga. Los versos y los dibujos son nuestros.",
       "acciones": [],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
+        }
+      ],
       "ultimaVersion": ""
     },
     {
       "id": "infancia",
       "destacado": false,
-      "iniciales": "In",
-      "sello": "piensa",
-      "tipo": "Investigación · Cartas",
+      "categoria": "investigacion",
       "estado": "investigacion",
       "nombre": "Infancia y pantallas",
+      "iniciales": "In",
       "descripcion": "Celulares, pantallas y salud mental en niños y jóvenes: datos para la conversación que abrió la ley que regula los celulares en los colegios.",
-      "comoLoHice": "[Una línea sobre cómo lo trabajaste.]",
+      "mostrarComo": false,
+      "comoLoHice": "",
       "acciones": [],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
+        }
+      ],
       "ultimaVersion": "[Fecha o enlace]"
     },
     {
       "id": "ruta",
       "destacado": false,
-      "iniciales": "Rc",
-      "sello": "personal",
-      "tipo": "Mapa · Cultura",
+      "categoria": "ideas",
       "estado": "idea",
       "nombre": "Ruta cultural de Valparaíso",
+      "iniciales": "Rc",
       "descripcion": "Artistas, escritores, científicos y músicos que pasaron por el puerto, y las obras ligadas a la ciudad, en un recorrido para ver y caminar.",
+      "mostrarComo": true,
       "comoLoHice": "Todavía es una idea: primero reunir los nombres y lugares, después dibujar el mapa.",
       "acciones": [],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
+        }
+      ],
       "ultimaVersion": ""
     },
     {
       "id": "news",
       "destacado": false,
-      "iniciales": "Nl",
-      "sello": "personal",
-      "tipo": "Escritura · Newsletter",
+      "categoria": "escritura",
       "estado": "idea",
       "nombre": "Newsletter quincenal",
+      "iniciales": "Nl",
       "descripcion": "Una carta cada dos semanas, con mi mirada, sobre temas variados: algunas más científicas, otras más humanistas.",
+      "mostrarComo": false,
       "comoLoHice": "",
       "acciones": [],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
+        }
+      ],
       "ultimaVersion": ""
     }
   ],
@@ -273,12 +411,12 @@
       "bajada": "La última arriba; las anteriores se apilan debajo.",
       "entradas": [
         {
-          "destacado": true,
           "dato": "El Mercurio de Valparaíso · [Fecha]",
-          "titulo": "[Título de la última columna]",
-          "texto": "[Resumen de dos líneas de la columna sobre la Encuesta de Opinión Política P!ensa 2026.]",
+          "destacado": true,
           "enlace": "#",
-          "textoEnlace": "Leer en el medio →"
+          "texto": "[Resumen de dos líneas de la columna sobre la Encuesta de Opinión Política P!ensa 2026.]",
+          "textoEnlace": "Leer en el medio →",
+          "titulo": "[Título de la última columna]"
         },
         {
           "dato": "[Medio] · [Fecha]",
@@ -298,20 +436,20 @@
       "bajada": "Lo que tengo anotado para estas semanas.",
       "entradas": [
         {
-          "titulo": "Gira Jóvenes Líderes P!ensa",
-          "texto": "Recorriendo municipios con el concurso."
+          "texto": "Recorriendo municipios con el concurso.",
+          "titulo": "Gira Jóvenes Líderes P!ensa"
         },
         {
-          "titulo": "Este sitio",
-          "texto": "Construyendo esta habitación, objeto por objeto."
+          "texto": "Construyendo esta habitación, objeto por objeto.",
+          "titulo": "Este sitio"
         },
         {
-          "titulo": "Newsletter quincenal",
-          "texto": "Definiendo formato y primeros temas."
+          "texto": "Definiendo formato y primeros temas.",
+          "titulo": "Newsletter quincenal"
         },
         {
-          "titulo": "Cuentos en verso",
-          "texto": "Escribiéndolos junto a mi papá."
+          "texto": "Escribiéndolos junto a mi papá.",
+          "titulo": "Cuentos en verso"
         }
       ]
     },
@@ -324,23 +462,23 @@
       "entradas": [
         {
           "dato": "2019 – 2024",
-          "titulo": "Ingeniería Comercial, mención Economía",
-          "texto": "Pontificia Universidad Católica de Chile."
+          "texto": "Pontificia Universidad Católica de Chile.",
+          "titulo": "Ingeniería Comercial, mención Economía"
         },
         {
           "dato": "[Años]",
-          "titulo": "Operación Infancia",
-          "texto": "Cofundador y director ejecutivo."
+          "texto": "Cofundador y director ejecutivo.",
+          "titulo": "Operación Infancia"
         },
         {
           "dato": "[Año]",
           "titulo": "Investigador en Fundación P!ensa"
         },
         {
-          "destacado": true,
           "dato": "Desde marzo 2026",
-          "titulo": "Director Social de Fundación P!ensa",
-          "texto": "Programas de formación de jóvenes, Observatorio Regional y alianzas internacionales."
+          "destacado": true,
+          "texto": "Programas de formación de jóvenes, Observatorio Regional y alianzas internacionales.",
+          "titulo": "Director Social de Fundación P!ensa"
         }
       ]
     },
@@ -352,9 +490,9 @@
       "entradas": [
         {
           "dato": "Último boletín · [Fecha]",
-          "titulo": "[Título del boletín más reciente]",
           "enlace": "#",
-          "textoEnlace": "Ir al Observatorio →"
+          "textoEnlace": "Ir al Observatorio →",
+          "titulo": "[Título del boletín más reciente]"
         }
       ]
     },
@@ -366,24 +504,24 @@
       "bajada": "¿Un café? Aquí me encuentras.",
       "entradas": [
         {
-          "titulo": "LinkedIn",
           "enlace": "#",
-          "textoEnlace": "[Enlace] →"
+          "textoEnlace": "[Enlace] →",
+          "titulo": "LinkedIn"
         },
         {
-          "titulo": "Instagram",
           "enlace": "#",
-          "textoEnlace": "[Enlace] →"
+          "textoEnlace": "[Enlace] →",
+          "titulo": "Instagram"
         },
         {
-          "titulo": "Beacons",
           "enlace": "https://beacons.ai/pedromaizh",
-          "textoEnlace": "beacons.ai/pedromaizh →"
+          "textoEnlace": "beacons.ai/pedromaizh →",
+          "titulo": "Beacons"
         },
         {
-          "titulo": "Correo",
+          "copiar": "[Correo de contacto]",
           "texto": "[Correo de contacto]",
-          "copiar": "[Correo de contacto]"
+          "titulo": "Correo"
         }
       ]
     },
@@ -395,16 +533,16 @@
       "bajada": "Soy Pedro José Maiz Hohlberg, economista y Director Social de Fundación P!ensa, un think tank regional en Valparaíso. Me gusta convertir datos en decisiones que sirvan, y armar cosas nuevas con otros.",
       "entradas": [
         {
-          "titulo": "Formación de jóvenes",
-          "texto": "Escuela de Políticas Públicas, Líderes del Mañana y P!ensa Joven."
+          "texto": "Escuela de Políticas Públicas, Líderes del Mañana y P!ensa Joven.",
+          "titulo": "Formación de jóvenes"
         },
         {
-          "titulo": "Datos para la región",
-          "texto": "El Observatorio Regional y sus boletines."
+          "texto": "El Observatorio Regional y sus boletines.",
+          "titulo": "Datos para la región"
         },
         {
-          "titulo": "Antes",
-          "texto": "Cofundé Operación Infancia y fui su director ejecutivo."
+          "texto": "Cofundé Operación Infancia y fui su director ejecutivo.",
+          "titulo": "Antes"
         }
       ]
     },
@@ -416,20 +554,20 @@
       "bajada": "Con lo que trabajo todos los días.",
       "entradas": [
         {
-          "titulo": "R · Python · Stata",
-          "texto": "Econometría: datos de panel, diferencias en diferencias."
+          "texto": "Econometría: datos de panel, diferencias en diferencias.",
+          "titulo": "R · Python · Stata"
         },
         {
-          "titulo": "QGIS",
-          "texto": "Análisis espacial."
+          "texto": "Análisis espacial.",
+          "titulo": "QGIS"
         },
         {
-          "titulo": "Claude",
-          "texto": "Para pensar, escribir y construir proyectos como este."
+          "texto": "Para pensar, escribir y construir proyectos como este.",
+          "titulo": "Claude"
         },
         {
-          "titulo": "Inglés",
-          "texto": "Nivel C2."
+          "texto": "Nivel C2.",
+          "titulo": "Inglés"
         }
       ]
     },
@@ -441,17 +579,17 @@
       "bajada": "[Una línea sobre la música que te acompaña mientras trabajas.]",
       "entradas": [
         {
-          "destacado": true,
           "dato": "[Artista] · [Álbum]",
-          "titulo": "[Lo que más estás escuchando]",
+          "destacado": true,
           "enlace": "#",
-          "textoEnlace": "[Enlace] →"
+          "textoEnlace": "[Enlace] →",
+          "titulo": "[Lo que más estás escuchando]"
         },
         {
           "dato": "Playlist",
-          "titulo": "[Nombre de tu playlist]",
           "enlace": "#",
-          "textoEnlace": "[Enlace] →"
+          "textoEnlace": "[Enlace] →",
+          "titulo": "[Nombre de tu playlist]"
         }
       ]
     },
@@ -464,13 +602,13 @@
       "entradas": [
         {
           "dato": "Un lugar · [Comuna]",
-          "titulo": "[Nombre del lugar]",
-          "texto": "[Por qué ir y qué pedir.]"
+          "texto": "[Por qué ir y qué pedir.]",
+          "titulo": "[Nombre del lugar]"
         },
         {
           "dato": "Una receta",
-          "titulo": "[Nombre de la receta]",
-          "texto": "[Tu versión, en pocas líneas.]"
+          "texto": "[Tu versión, en pocas líneas.]",
+          "titulo": "[Nombre de la receta]"
         }
       ]
     }
@@ -479,5 +617,31 @@
     "linkedin": "#",
     "instagram": "#",
     "beacons": "https://beacons.ai/pedromaizh"
-  }
+  },
+  "categorias": [
+    {
+      "id": "herramientas",
+      "nombre": "Herramientas",
+      "color": "#D97757",
+      "descripcion": "Apps y artefactos que uso, y que otros pueden armar."
+    },
+    {
+      "id": "investigacion",
+      "nombre": "Investigación",
+      "color": "#3E8E8A",
+      "descripcion": "Datos y análisis, muchos desde P!ensa."
+    },
+    {
+      "id": "escritura",
+      "nombre": "Escritura",
+      "color": "#E3B262",
+      "descripcion": "Cuentos, newsletter y textos largos."
+    },
+    {
+      "id": "ideas",
+      "nombre": "Ideas en camino",
+      "color": "#8EA3E6",
+      "descripcion": "Lo que todavía es idea."
+    }
+  ]
 }

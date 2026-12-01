@@ -24,7 +24,7 @@
   --p-rule:rgba(42,34,27,.16);
   --line:rgba(238,230,216,.16);
   --scr:#0A0D14; --scr-ink:#E8ECF4; --scr-muted:#8F9BB2; --scr-line:rgba(160,180,220,.16);
-  --idea:#9DB4FF; --dev:#F0B35A; --val:#6FD9BF; --live:#93E39F; --inv:#C6B3FF;
+  --idea:#9DB4FF; --dev:#F0B35A; --val:#6FD9BF; --live:#93E39F; --inv:#C6B3FF; --personal:#F2C48D;
   --seal-ia:#D97757; --seal-piensa:#E2007E; --seal-personal:#E3B262;   /* marco de cada proyecto: con Claude, P!ensa, personal */
   --f-display:"Instrument Serif", "Iowan Old Style", Georgia, serif;
   --f-body:"Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
@@ -275,7 +275,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .sui-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:14px;font:500 11px var(--f-mono);color:var(--scr-muted)}
 .sui-tags .seal{color:var(--seal);border:1px solid var(--seal);border-radius:999px;padding:3px 10px}
 .sui-tags .chip{margin-top:0}
-.sui-view h3{border-left:3px solid var(--seal);padding-left:12px}
+
 .sui-view .how{color:#AEB8CB}
 .sui-view .how b{color:var(--scr-ink);font-weight:600}
 .sui-acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
@@ -370,3 +370,46 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px}
 .room.idle .hud *{pointer-events:none}
 .room.idle .lscreen .sui{opacity:.04;transition-duration:4s}
 .room.idle .lscreen{box-shadow:0 0 40px rgba(120,150,255,.06)}
+
+/* proyecto abierto: pantallas que se pasan como diapositivas */
+.pj-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.pj-top .sui-tags{margin-top:0}
+.pj-deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:14px;border-radius:10px;scrollbar-width:none;outline-offset:3px}
+.pj-deck::-webkit-scrollbar{display:none}
+.pjs{flex:0 0 100%;min-width:0;aspect-ratio:16/10;scroll-snap-align:start;position:relative;overflow:hidden;padding:7% 8%;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.pjs.oscuro{background:#0B0E15;color:var(--scr-ink)}
+.pjs.claro{background:#F4EFE5;color:#211C16}
+.pjs.acento{background:var(--seal);color:#120F0C}
+.pjs .bar{position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--seal)}
+.pjs.acento .bar{display:none}
+.pjs .k{font:500 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;opacity:.72}
+.pjs h4{margin:0;font:400 34px/1.02 var(--f-display);text-wrap:balance}
+.pjs h5{margin:0;font:400 22px/1.1 var(--f-display)}
+.pjs p{margin:0;font-size:14px;line-height:1.5;max-width:52ch;opacity:.9}
+.pjs .big{font:400 84px/.9 var(--f-display)}
+.pjs ol{margin:0;padding-left:1.2em;display:grid;gap:7px;font-size:14px;line-height:1.4}
+.pjs blockquote{margin:0;font:italic 400 28px/1.15 var(--f-display);text-wrap:balance}
+.pjs img{max-width:100%;max-height:70%;object-fit:contain;align-self:center;border-radius:6px}
+.pjs .cap{font-size:12.5px;opacity:.7}
+.pjs .dim{opacity:.55}
+.pj-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+.pj-nav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--scr-line);background:rgba(16,21,33,.8);color:var(--scr-ink);cursor:pointer}
+.pj-nav button:hover,.pj-nav button:focus-visible{border-color:var(--seal);outline:none}
+.pj-dots{display:flex;gap:6px}
+.pj-dots i{width:7px;height:7px;border-radius:50%;background:var(--scr-line)}
+.pj-dots i.on{background:var(--seal)}
+.pj-foot{margin-top:10px}
+.pj-foot .sui-acts{margin:6px 0}
+/* dentro del laptop: todo cabe en la pantalla, las diapositivas llenan el alto disponible */
+.lscreen .sui-view:not([hidden]){display:flex;flex-direction:column;overflow:hidden}
+.lscreen .pj-deck{flex:1;min-height:0;margin-top:12px}
+.lscreen .pjs{aspect-ratio:auto;height:100%;padding:28px 44px}
+.lscreen .pjs h4{font-size:42px}
+.lscreen .pjs p,.lscreen .pjs ol{font-size:16.5px}
+.lscreen .pjs .big{font-size:110px}
+.lscreen .pj-nav{margin-top:8px}
+.lscreen .pj-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:6px}
+.lscreen .pj-foot .how{margin:0;font-size:13px;flex:1 1 300px}
+.lscreen .pj-foot .sui-act{min-height:34px;font-size:13.5px}
+@media (max-width:560px){.pjs h4{font-size:26px}.pjs .big{font-size:60px}.pjs{padding:7% 7%}.pjs p,.pjs ol{font-size:13px}}
+.sui-view .pjs p,.sui-view .pjs li{color:inherit}

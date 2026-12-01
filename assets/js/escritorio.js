@@ -12,15 +12,18 @@ const store = { get(k){ try { return localStorage.getItem(k); } catch (e) { retu
 
 /* ================= contenido: se carga desde contenido.json ================= */
 const STATUS = { idea:["Idea","var(--idea)"], desarrollo:["En desarrollo","var(--dev)"], investigacion:["Investigando","var(--inv)"], validacion:["En validación","var(--val)"],
-  uso:["En uso","var(--live)"], activo:["Activo","var(--live)"], publicado:["Publicado","var(--val)"] };
-/* de dónde viene cada proyecto: marca el color del marco */
-const SEAL = { ia:["Con Claude","var(--seal-ia)"], piensa:["P!ensa","var(--seal-piensa)"], personal:["Personal","var(--seal-personal)"] };
+  uso:["En uso","var(--live)"], personal:["En uso personal","var(--personal)"], activo:["Activo","var(--live)"], publicado:["Publicado","var(--val)"] };
+/* categorías de proyectos (vienen de contenido.json): dan el color del marco y de las pantallas de acento */
+let CATS = [];
+const CAT = (p) => { const c = CATS.find(x => x.id === p.cat); return c ? [c.nombre, c.color] : ["Proyecto", "#8A8F99"]; };
 const LOOKS = { papel:"paper", cuaderno:"notebook", mapa:"route", vidrio:"glass", tarjeta:"card", pantalla:"screen" };
 let UPDATED = "", NOW = "", PROJECTS = [], SECTIONS = {}, OBJECTS = [], SECTION_KEYS = [], REDES = {};
 function useContent(c){
   UPDATED = c.actualizado || "";
-  PROJECTS = (c.proyectos || []).map(p => ({ id:p.id, mono:p.iniciales, name:p.nombre, tag:p.tipo || p.area || "", seal:SEAL[p.sello] ? p.sello : "personal",
-    st:STATUS[p.estado] ? p.estado : "idea", d:p.descripcion, how:p.comoLoHice || "", last:p.ultimaVersion || "", acts:p.acciones || [], feat:p.destacado !== false }));
+  CATS = (c.categorias || []).filter(x => x && x.id).map(x => ({ id:x.id, nombre:x.nombre || x.id, color:/^#[0-9a-f]{3,8}$/i.test(x.color || "") ? x.color : "#8A8F99" }));
+  PROJECTS = (c.proyectos || []).map(p => ({ id:p.id, mono:p.iniciales, name:p.nombre, cat:p.categoria || "",
+    st:STATUS[p.estado] ? p.estado : "idea", d:p.descripcion, how:p.mostrarComo === false ? "" : (p.comoLoHice || ""), last:p.ultimaVersion || "",
+    acts:p.acciones || [], slides:Array.isArray(p.pantallas) ? p.pantallas : [], feat:p.destacado !== false }));
   SECTIONS = {};
   for (const [k, sec] of Object.entries(c.secciones || {})) SECTIONS[k] = {
     look:LOOKS[sec.estilo] || "paper", rot:sec.inclinacion, kicker:sec.etiqueta, title:sec.titulo, lead:sec.bajada,
@@ -307,22 +310,37 @@ function arrival(){
 }
 
 /* ================= interfaz del computador ================= */
-/* el computador: 8 proyectos destacados a la vista; el resto en "Ver más" */
+/* el computador: 8 proyectos destacados a la vista; el resto en "Ver más". Cada proyecto se abre como una serie de pantallas */
+const SLIDE_TYPES = new Set(["portada", "texto", "cifra", "pasos", "imagen", "cita"]);
+function slideHTML(sl, p){
+  const [cn] = CAT(p), [label] = STATUS[p.st], t = SLIDE_TYPES.has(sl.tipo) ? sl.tipo : "texto";
+  const bg = ["oscuro", "claro", "acento"].includes(sl.fondo) ? sl.fondo : "oscuro";
+  const img = typeof sl.imagen === "string" && /^(img\/|https:\/\/)/.test(sl.imagen) ? sl.imagen : "";
+  let h = "";
+  if (t === "portada") h = `<div class="k">${esc(cn)} · ${label}</div><h4>${esc(sl.titulo || p.name)}</h4><p>${esc(sl.texto || p.d)}</p>`;
+  else if (t === "cifra") h = `<div class="big">${esc(sl.cifra || "")}</div><h5>${esc(sl.titulo || "")}</h5>${sl.texto ? `<p>${esc(sl.texto)}</p>` : ""}`;
+  else if (t === "pasos") h = `<h4>${esc(sl.titulo || "")}</h4><ol>${String(sl.items || "").split("\n").filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
+  else if (t === "imagen") h = `${sl.titulo ? `<h5>${esc(sl.titulo)}</h5>` : ""}${img ? `<img src="${esc(img)}" alt="${esc(sl.texto || sl.titulo || p.name)}" loading="lazy">` : `<p class="dim">${esc(sl.texto || "")}</p>`}${img && sl.texto ? `<p class="cap">${esc(sl.texto)}</p>` : ""}`;
+  else if (t === "cita") h = `<blockquote>${esc(sl.titulo || "")}</blockquote>${sl.texto ? `<p class="cap">${esc(sl.texto)}</p>` : ""}`;
+  else h = `<h4>${esc(sl.titulo || "")}</h4><p>${esc(sl.texto || "")}</p>`;
+  return `<section class="pjs ${bg} t-${t}"><i class="bar"></i>${h}</section>`;
+}
 function mountScreen(root){
   const feat = PROJECTS.filter(p => p.feat).slice(0, 8), more = PROJECTS.filter(p => !feat.includes(p));
   const tile = (p) => {
-    const [label, col] = STATUS[p.st], [sl, sc] = SEAL[p.seal];
-    return `<button class="app" type="button" data-app="${p.id}" style="--seal:${sc}"><span class="top"><span class="ic">${esc(p.mono)}</span><span class="sl">${sl}</span></span><span class="nm">${esc(p.name)}</span><span class="st"><i style="background:${col}"></i>${label}</span></button>`;
+    const [label, col] = STATUS[p.st], [cn, cc] = CAT(p);
+    return `<button class="app" type="button" data-app="${p.id}" style="--seal:${cc}"><span class="top"><span class="ic">${esc(p.mono)}</span><span class="sl">${esc(cn)}</span></span><span class="nm">${esc(p.name)}</span><span class="st"><i style="background:${col}"></i>${label}</span></button>`;
   };
   const row = (p) => {
-    const [label, col] = STATUS[p.st], [sl, sc] = SEAL[p.seal];
-    return `<button class="prow" type="button" data-app="${p.id}" style="--seal:${sc}"><i class="dot"></i><span class="nm">${esc(p.name)}</span><span class="tg">${esc(p.tag)}</span><span class="st"><i style="background:${col}"></i>${label}</span></button>`;
+    const [label, col] = STATUS[p.st], [cn, cc] = CAT(p);
+    return `<button class="prow" type="button" data-app="${p.id}" style="--seal:${cc}"><i class="dot"></i><span class="nm">${esc(p.name)}</span><span class="tg">${esc(cn)}</span><span class="st"><i style="background:${col}"></i>${label}</span></button>`;
   };
-  const legend = Object.values(SEAL).map(([l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join("");
+  const used = new Set(PROJECTS.map(p => p.cat));
+  const legend = CATS.filter(c => used.has(c.id)).map(c => `<span><i style="background:${c.color}"></i>${esc(c.nombre)}</span>`).join("");
   root.innerHTML = `<div class="sui-bar"><span><b>Pedro Maiz</b> · proyectos</span><span class="sui-clock">--:--</span></div>
     <div class="sui-main">
       <div class="sui-home">
-        <div class="sui-head"><div><div class="sui-k">Hechos con Claude y en P!ensa</div><div class="sui-h">Hola, soy <i>Pedro.</i></div></div><div class="sui-legend">${legend}</div></div>
+        <div class="sui-head"><div><div class="sui-k">Proyectos e investigaciones</div><div class="sui-h">Hola, soy <i>Pedro.</i></div></div><div class="sui-legend">${legend}</div></div>
         <div class="sui-apps">${feat.map(tile).join("")}</div>
         ${more.length ? `<button class="sui-more" type="button">Ver más proyectos (${more.length}) →</button>` : ""}
       </div>
@@ -339,24 +357,31 @@ function mountScreen(root){
   list.querySelector(".sui-back").addEventListener("click", (e) => { e.stopPropagation(); Sound.play("key"); show(home); root.querySelector(".sui-more")?.focus({ preventScroll:true }); });
   const open = (btn, from) => {
     const p = PROJECTS.find(x => x.id === btn.dataset.app); if (!p) return;
-    const [label, col] = STATUS[p.st], [sl, sc] = SEAL[p.seal];
+    const [label, col] = STATUS[p.st], [cn, cc] = CAT(p);
+    const slides = p.slides.length ? p.slides : [{ tipo:"portada", fondo:"oscuro" }];
     const acts = p.acts.map((a, i) => a.copiar
       ? `<button class="sui-act" type="button" data-i="${i}">${esc(a.texto || "Copiar")}</button>`
-      : `<a class="sui-act" href="${esc(a.enlace || "#")}" target="_blank" rel="noopener">${esc(a.texto || "Abrir")} ↗</a>`).join("");
-    view.style.setProperty("--seal", sc);
-    view.innerHTML = `<button class="sui-back" type="button">← ${from === list ? "Más proyectos" : "Todos los proyectos"}</button>
-      <div class="sui-tags"><span class="seal">${sl}</span><span>${esc(p.tag)}</span><span class="chip" style="color:${col}">${label}</span></div>
-      <h3>${esc(p.name)}</h3><p>${esc(p.d)}</p>
-      ${p.how ? `<p class="how"><b>Cómo lo hice.</b> ${esc(p.how)}</p>` : ""}
-      ${acts ? `<div class="sui-acts">${acts}</div>` : ""}
-      ${p.last ? `<div class="sui-last">Última versión · ${esc(p.last)}</div>` : ""}`;
+      : (/^https:\/\//.test(a.enlace || "") ? `<a class="sui-act" href="${esc(a.enlace)}" target="_blank" rel="noopener">${esc(a.texto || "Abrir")} ↗</a>` : "")).join("");
+    view.style.setProperty("--seal", cc);
+    view.innerHTML = `<div class="pj-top"><button class="sui-back" type="button">← ${from === list ? "Más proyectos" : "Proyectos"}</button>
+        <div class="sui-tags"><span class="seal">${esc(cn)}</span><span class="chip" style="color:${col}">${label}</span>${p.last ? `<span>${esc(p.last)}</span>` : ""}</div></div>
+      <div class="pj-deck" tabindex="0" aria-label="${esc(p.name)}: pantallas del proyecto">${slides.map(sl => slideHTML(sl, p)).join("")}</div>
+      ${slides.length > 1 ? `<div class="pj-nav"><button type="button" class="pj-prev" aria-label="Pantalla anterior">←</button><span class="pj-dots">${slides.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span><button type="button" class="pj-next" aria-label="Pantalla siguiente">→</button></div>` : ""}
+      ${acts || p.how ? `<div class="pj-foot">${acts ? `<div class="sui-acts">${acts}</div>` : ""}${p.how ? `<p class="how"><b>Cómo lo hice.</b> ${esc(p.how)}</p>` : ""}</div>` : ""}`;
     view.querySelectorAll("button.sui-act").forEach(b => b.addEventListener("click", (ev) => {
       ev.stopPropagation(); Sound.play("key");
       const txt = p.acts[+b.dataset.i].copiar, done = () => { b.dataset.ok = "1"; toast("Copiado"); setTimeout(() => delete b.dataset.ok, 1800); }, fail = () => toast("No se pudo copiar");
       try { navigator.clipboard.writeText(txt).then(done, fail); } catch (err) { fail(); }
     }));
     view.querySelectorAll("a.sui-act").forEach(a => a.addEventListener("click", (ev) => ev.stopPropagation()));
-    show(view); view.scrollTop = 0;
+    const deck = view.querySelector(".pj-deck"), dots = [...view.querySelectorAll(".pj-dots i")];
+    const at = () => Math.round(deck.scrollLeft / Math.max(1, deck.clientWidth));
+    const go = (i) => { i = Math.max(0, Math.min(slides.length - 1, i)); deck.scrollTo({ left:i * deck.clientWidth, behavior:reduce ? "auto" : "smooth" }); Sound.play("page"); };
+    view.querySelector(".pj-prev")?.addEventListener("click", (ev) => { ev.stopPropagation(); go(at() - 1); });
+    view.querySelector(".pj-next")?.addEventListener("click", (ev) => { ev.stopPropagation(); go(at() + 1); });
+    deck.addEventListener("keydown", (ev) => { if (ev.key === "ArrowRight") { ev.preventDefault(); go(at() + 1); } if (ev.key === "ArrowLeft") { ev.preventDefault(); go(at() - 1); } });
+    deck.addEventListener("scroll", () => { const i = at(); dots.forEach((d, j) => d.classList.toggle("on", j === i)); }, { passive:true });
+    show(view); view.scrollTop = 0; deck.scrollLeft = 0;
     const back = view.querySelector(".sui-back");
     back.addEventListener("click", (ev) => { ev.stopPropagation(); Sound.play("key"); show(from); btn.focus({ preventScroll:true }); });
     back.focus({ preventScroll:true });
