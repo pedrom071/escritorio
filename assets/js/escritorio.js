@@ -364,14 +364,21 @@ function mountScreen(root){
     const slides = p.slides.length ? p.slides : [{ tipo:"portada", fondo:"oscuro" }];
     const acts = p.acts.map((a, i) => a.copiar
       ? `<button class="sui-act" type="button" data-i="${i}">${esc(a.texto || "Copiar")}</button>`
-      : (/^https:\/\//.test(a.enlace || "") ? `<a class="sui-act" href="${esc(a.enlace)}" target="_blank" rel="noopener">${esc(a.texto || "Abrir")} ↗</a>` : "")).join("");
+      : (/^https:\/\//.test(a.enlace || "") ? `<a class="sui-act" href="${esc(a.enlace)}" target="_blank" rel="noopener">${esc(a.texto || "Abrir")} ↗</a>`
+      : (/^#/.test(a.enlace || "") && PROJECTS.some(x => x.id === a.enlace.slice(1)) ? `<button class="sui-act" type="button" data-go="${esc(a.enlace.slice(1))}">${esc(a.texto || "Abrir")} →</button>` : ""))).join("");
     view.style.setProperty("--seal", cc);
     view.innerHTML = `<div class="pj-top"><button class="sui-back" type="button">← ${from === list ? "Más proyectos" : "Proyectos"}</button>
         <div class="sui-tags"><span class="seal">${esc(cn)}</span><span class="chip" style="color:${col}">${label}</span>${p.last ? `<span>${esc(p.last)}</span>` : ""}</div></div>
       <div class="pj-deck" tabindex="0" aria-label="${esc(p.name)}: pantallas del proyecto">${(() => { const total = slides.filter(x => x.tipo === "paso").length; let n = 0; return slides.map((sl, i) => slideHTML(sl, p, sl.tipo === "paso" ? { n:++n, total, i } : null)).join(""); })()}</div>
       ${slides.length > 1 ? `<div class="pj-nav"><button type="button" class="pj-prev" aria-label="Pantalla anterior">←</button><span class="pj-dots">${slides.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span><button type="button" class="pj-next" aria-label="Pantalla siguiente">→</button></div>` : ""}
       ${acts || p.how ? `<div class="pj-foot">${acts ? `<div class="sui-acts">${acts}</div>` : ""}${p.how ? `<p class="how"><b>Cómo lo hice.</b> ${esc(p.how)}</p>` : ""}</div>` : ""}`;
-    view.querySelectorAll("button.sui-act").forEach(b => b.addEventListener("click", (ev) => {
+    /* acciones con enlace "#id": abren otro proyecto del mismo computador */
+    view.querySelectorAll("button.sui-act[data-go]").forEach(b => b.addEventListener("click", (ev) => {
+      ev.stopPropagation(); Sound.play("key");
+      const target = root.querySelector(`[data-app="${CSS.escape(b.dataset.go)}"]`);
+      if (target) open(target, target.classList.contains("prow") ? list : from);
+    }));
+    view.querySelectorAll("button.sui-act[data-i]").forEach(b => b.addEventListener("click", (ev) => {
       ev.stopPropagation(); Sound.play("key");
       const txt = p.acts[+b.dataset.i].copiar, done = () => { b.dataset.ok = "1"; toast("Copiado"); setTimeout(() => delete b.dataset.ok, 1800); }, fail = () => toast("No se pudo copiar");
       try { navigator.clipboard.writeText(txt).then(done, fail); } catch (err) { fail(); }

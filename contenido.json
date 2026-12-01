@@ -67,19 +67,23 @@
       "estado": "personal",
       "nombre": "Seguimiento diario y panel Garmin",
       "iniciales": "Sd",
-      "descripcion": "Una app para registrar cada día comidas, entrenamientos y pasos. Claude estima calorías y proteína a partir de lo que escribo, y mi reloj Garmin alimenta un panel que se actualiza solo cada semana. *Puedes ver el instructivo para conectar tu Garmin a Claude aquí [llevar al otro artefacto o link]",
-      "mostrarComo": true,
-      "comoLoHice": "La fuimos armando por partes y ajustando con el uso: sumar la bicicleta, separar el trote por zonas, contar los pasos aunque la caminata no quede como actividad.",
+      "descripcion": "Una app para registrar cada día comidas, entrenamientos y pasos. Claude estima calorías y proteína a partir de lo que escribo, y mi reloj Garmin alimenta un panel que se actualiza solo cada semana. ",
+      "mostrarComo": false,
+      "comoLoHice": "",
       "acciones": [
         {
           "copiar": "CONTEXTO\n- La voy a usar sobre todo desde el celular, varias veces al día, en menos de un minuto cada vez.\n- Mi objetivo: [por ejemplo: bajar grasa sin perder músculo / preparar una carrera / comer más proteína].\n- Mis metas diarias de partida: proteína [__ g], calorías [__ kcal], sesiones por semana [__]. Deben poder editarse.\n\nQUÉ DEBE HACER\n1. Hoy: registrar comidas escribiendo en palabras lo que comí (por ejemplo \"2 huevos, pan con palta y café\"). La IA estima calorías, proteína, carbohidratos y grasa; yo puedo corregir los valores antes de guardar.\n2. Registrar entrenamientos con tipo (trote suave, intervalos, gym, bicicleta, natación…), duración y zona de pulso; además pasos del día, peso y cintura cuando los tenga.\n3. Mostrar arriba cuánto llevo del día contra mis metas, con barras simples.\n4. Semana: promedios de proteína y calorías, sesiones hechas contra las planificadas, pasos promedio y un gráfico por día.\n5. Progreso: peso y cintura con promedio móvil de 7 días, y si mi ritmo está dentro de un rango que yo defino.\n6. Un botón \"Revisión semanal\" que lea mi semana y me proponga UN solo ajuste concreto para la próxima, no una lista larga.\n7. Descargar todos mis datos en CSV.\n\nDATOS Y PRIVACIDAD\n- Los datos son solo míos: guárdalos de forma que persistan entre días y dispositivos, sin compartirlos.\n\nDISEÑO\n- Limpio, con números grandes y legibles, pensado para una mano. Sin pantallas de bienvenida ni pasos de configuración largos.\n\nCÓMO TRABAJAMOS\n- Parte con una versión mínima que pueda usar hoy mismo: registro de comidas con estimación, entrenamientos y la vista Hoy.\n- Después sumamos Semana, Progreso y la revisión semanal, ajustando según lo que realmente use.\n- Pregúntame solo lo indispensable antes de empezar",
           "texto": "Copiar el prompt para armar la tuya",
           "tipo": "prompt"
+        },
+        {
+          "enlace": "#guia-garmin",
+          "texto": "Conecta tu Garmin"
         }
       ],
       "pantallas": [
         {
-          "fondo": "acento",
+          "fondo": "oscuro",
           "tipo": "portada"
         },
         {
