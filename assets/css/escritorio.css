@@ -283,11 +283,27 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .sui-act:hover,.sui-act:focus-visible{background:color-mix(in srgb,var(--seal) 28%,transparent);outline:none}
 .sui-act[data-ok]::after{content:" ✓";color:var(--live)}
 .sui-last{margin-top:14px;font:500 11px var(--f-mono);color:var(--scr-muted)}
+.sui-more{align-self:flex-end;margin-top:12px;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--scr-line);background:rgba(16,21,33,.8);color:#C9D2E2;cursor:pointer;font:500 11px var(--f-mono);letter-spacing:.06em}
+.sui-more:hover,.sui-more:focus-visible{border-color:var(--brass);color:var(--scr-ink);outline:none}
+.sui-home{display:flex;flex-direction:column}
+.sui-rows{display:grid;gap:8px;margin-top:10px}
+.prow{display:grid;grid-template-columns:10px 1fr auto auto;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--seal) 35%,transparent);background:rgba(16,21,33,.82);color:var(--scr-ink);font:500 13px var(--f-body);text-align:left;cursor:pointer}
+.prow:hover,.prow:focus-visible{border-color:var(--seal);outline:none}
+.prow .dot{width:8px;height:8px;border-radius:2px;background:var(--seal)}
+.prow .tg{font:500 10.5px var(--f-mono);color:var(--scr-muted)}
+.prow .st{font:500 10.5px var(--f-mono);color:var(--scr-muted);display:flex;align-items:center;gap:6px}
+.prow .st i{width:6px;height:6px;border-radius:50%;display:inline-block}
+@media (max-width:560px){.prow{grid-template-columns:10px 1fr auto}.prow .tg{display:none}}
+.lscreen .sui-more{font-size:13px;min-height:40px}
+.lscreen .prow{font-size:16px;padding:14px 16px}
+.lscreen .prow .tg,.lscreen .prow .st{font-size:12px}
 /* tamaños dentro del laptop: la pantalla mide 880×560 antes de la perspectiva */
 .lscreen .sui-bar{font-size:13px;padding:11px 20px}
 .lscreen .sui-main{padding:24px 30px;overflow:hidden;display:flex;flex-direction:column}
 .lscreen .sui-home{display:flex;flex-direction:column;min-height:0}
 .lscreen .sui-view{flex:1;min-height:0}
+.sui-list{overflow:auto;scrollbar-width:thin}
+.lscreen .sui-list{flex:1;min-height:0}
 .lscreen .sui-k{font-size:12px}
 .lscreen .sui-h{font-size:44px;margin:6px 0 0}
 .lscreen .sui-legend{font-size:11.5px;max-width:300px;justify-content:flex-end}

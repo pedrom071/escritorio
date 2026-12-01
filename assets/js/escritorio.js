@@ -20,7 +20,7 @@ let UPDATED = "", NOW = "", PROJECTS = [], SECTIONS = {}, OBJECTS = [], SECTION_
 function useContent(c){
   UPDATED = c.actualizado || "";
   PROJECTS = (c.proyectos || []).map(p => ({ id:p.id, mono:p.iniciales, name:p.nombre, tag:p.tipo || p.area || "", seal:SEAL[p.sello] ? p.sello : "personal",
-    st:STATUS[p.estado] ? p.estado : "idea", d:p.descripcion, how:p.comoLoHice || "", last:p.ultimaVersion || "", acts:p.acciones || [] }));
+    st:STATUS[p.estado] ? p.estado : "idea", d:p.descripcion, how:p.comoLoHice || "", last:p.ultimaVersion || "", acts:p.acciones || [], feat:p.destacado !== false }));
   SECTIONS = {};
   for (const [k, sec] of Object.entries(c.secciones || {})) SECTIONS[k] = {
     look:LOOKS[sec.estilo] || "paper", rot:sec.inclinacion, kicker:sec.etiqueta, title:sec.titulo, lead:sec.bajada,
@@ -307,30 +307,44 @@ function arrival(){
 }
 
 /* ================= interfaz del computador ================= */
+/* el computador: 8 proyectos destacados a la vista; el resto en "Ver más" */
 function mountScreen(root){
-  const apps = PROJECTS.map(p => {
+  const feat = PROJECTS.filter(p => p.feat).slice(0, 8), more = PROJECTS.filter(p => !feat.includes(p));
+  const tile = (p) => {
     const [label, col] = STATUS[p.st], [sl, sc] = SEAL[p.seal];
     return `<button class="app" type="button" data-app="${p.id}" style="--seal:${sc}"><span class="top"><span class="ic">${esc(p.mono)}</span><span class="sl">${sl}</span></span><span class="nm">${esc(p.name)}</span><span class="st"><i style="background:${col}"></i>${label}</span></button>`;
-  }).join("");
+  };
+  const row = (p) => {
+    const [label, col] = STATUS[p.st], [sl, sc] = SEAL[p.seal];
+    return `<button class="prow" type="button" data-app="${p.id}" style="--seal:${sc}"><i class="dot"></i><span class="nm">${esc(p.name)}</span><span class="tg">${esc(p.tag)}</span><span class="st"><i style="background:${col}"></i>${label}</span></button>`;
+  };
   const legend = Object.values(SEAL).map(([l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join("");
   root.innerHTML = `<div class="sui-bar"><span><b>Pedro Maiz</b> · proyectos</span><span class="sui-clock">--:--</span></div>
     <div class="sui-main">
       <div class="sui-home">
         <div class="sui-head"><div><div class="sui-k">Hechos con Claude y en P!ensa</div><div class="sui-h">Hola, soy <i>Pedro.</i></div></div><div class="sui-legend">${legend}</div></div>
-        <div class="sui-apps">${apps}</div>
+        <div class="sui-apps">${feat.map(tile).join("")}</div>
+        ${more.length ? `<button class="sui-more" type="button">Ver más proyectos (${more.length}) →</button>` : ""}
+      </div>
+      <div class="sui-list" hidden>
+        <button class="sui-back" type="button">← Destacados</button>
+        <div class="sui-k" style="margin-top:16px">Más proyectos</div>
+        <div class="sui-rows">${more.map(row).join("")}</div>
       </div>
       <div class="sui-view" hidden></div>
     </div>`;
-  const home = root.querySelector(".sui-home"), view = root.querySelector(".sui-view");
-  root.querySelectorAll(".app").forEach(btn => btn.addEventListener("click", (e) => {
-    e.stopPropagation(); Sound.play("key");
+  const home = root.querySelector(".sui-home"), list = root.querySelector(".sui-list"), view = root.querySelector(".sui-view");
+  const show = (el) => { [home, list, view].forEach(x => x.hidden = x !== el); };
+  root.querySelector(".sui-more")?.addEventListener("click", (e) => { e.stopPropagation(); Sound.play("key"); show(list); list.querySelector(".prow")?.focus({ preventScroll:true }); });
+  list.querySelector(".sui-back").addEventListener("click", (e) => { e.stopPropagation(); Sound.play("key"); show(home); root.querySelector(".sui-more")?.focus({ preventScroll:true }); });
+  const open = (btn, from) => {
     const p = PROJECTS.find(x => x.id === btn.dataset.app); if (!p) return;
     const [label, col] = STATUS[p.st], [sl, sc] = SEAL[p.seal];
     const acts = p.acts.map((a, i) => a.copiar
       ? `<button class="sui-act" type="button" data-i="${i}">${esc(a.texto || "Copiar")}</button>`
       : `<a class="sui-act" href="${esc(a.enlace || "#")}" target="_blank" rel="noopener">${esc(a.texto || "Abrir")} ↗</a>`).join("");
     view.style.setProperty("--seal", sc);
-    view.innerHTML = `<button class="sui-back" type="button">← Todos los proyectos</button>
+    view.innerHTML = `<button class="sui-back" type="button">← ${from === list ? "Más proyectos" : "Todos los proyectos"}</button>
       <div class="sui-tags"><span class="seal">${sl}</span><span>${esc(p.tag)}</span><span class="chip" style="color:${col}">${label}</span></div>
       <h3>${esc(p.name)}</h3><p>${esc(p.d)}</p>
       ${p.how ? `<p class="how"><b>Cómo lo hice.</b> ${esc(p.how)}</p>` : ""}
@@ -342,11 +356,13 @@ function mountScreen(root){
       try { navigator.clipboard.writeText(txt).then(done, fail); } catch (err) { fail(); }
     }));
     view.querySelectorAll("a.sui-act").forEach(a => a.addEventListener("click", (ev) => ev.stopPropagation()));
-    home.hidden = true; view.hidden = false; view.scrollTop = 0;
+    show(view); view.scrollTop = 0;
     const back = view.querySelector(".sui-back");
-    back.addEventListener("click", (ev) => { ev.stopPropagation(); Sound.play("key"); view.hidden = true; home.hidden = false; btn.focus({ preventScroll:true }); });
+    back.addEventListener("click", (ev) => { ev.stopPropagation(); Sound.play("key"); show(from); btn.focus({ preventScroll:true }); });
     back.focus({ preventScroll:true });
-  }));
+  };
+  root.querySelectorAll(".app").forEach(btn => btn.addEventListener("click", (e) => { e.stopPropagation(); Sound.play("key"); open(btn, home); }));
+  root.querySelectorAll(".prow").forEach(btn => btn.addEventListener("click", (e) => { e.stopPropagation(); Sound.play("key"); open(btn, list); }));
   updateClock();
 }
 function resetLaptop(){ const ui = $("laptopUI"); ui.querySelector(".sui-view").hidden = true; ui.querySelector(".sui-home").hidden = false; }

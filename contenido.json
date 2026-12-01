@@ -62,6 +62,7 @@
   "proyectos": [
     {
       "id": "seguimiento",
+      "destacado": true,
       "iniciales": "Sd",
       "sello": "ia",
       "tipo": "Herramienta · Deporte",
@@ -80,6 +81,7 @@
     },
     {
       "id": "polymarket",
+      "destacado": true,
       "iniciales": "Pm",
       "sello": "ia",
       "tipo": "Herramienta · Datos",
@@ -98,6 +100,7 @@
     },
     {
       "id": "portafolio",
+      "destacado": true,
       "iniciales": "Pf",
       "sello": "ia",
       "tipo": "Plantilla · Finanzas",
@@ -115,7 +118,21 @@
       "ultimaVersion": "Noviembre 2026"
     },
     {
+      "id": "maquina",
+      "destacado": true,
+      "iniciales": "Me",
+      "sello": "ia",
+      "tipo": "Herramienta · Escritura",
+      "estado": "desarrollo",
+      "nombre": "Máquina de escribir",
+      "descripcion": "Un editor para textos largos, con un revisor con IA y una ficha del proyecto (personajes, lugares, reglas) que mantiene todo coherente. La estoy convirtiendo en una app que cualquiera pueda usar.",
+      "comoLoHice": "Nació de una necesidad propia al escribir. La IA revisa coherencia y estilo; no escribe por mí.",
+      "acciones": [],
+      "ultimaVersion": ""
+    },
+    {
       "id": "agenda",
+      "destacado": true,
       "iniciales": "Ag",
       "sello": "piensa",
       "tipo": "Herramienta · P!ensa",
@@ -134,6 +151,7 @@
     },
     {
       "id": "natalidad",
+      "destacado": true,
       "iniciales": "Na",
       "sello": "piensa",
       "tipo": "Investigación · P!ensa",
@@ -146,6 +164,7 @@
     },
     {
       "id": "salud",
+      "destacado": true,
       "iniciales": "Sa",
       "sello": "piensa",
       "tipo": "Investigación · Observatorio",
@@ -163,67 +182,8 @@
       "ultimaVersion": "[Fecha de publicación]"
     },
     {
-      "id": "infancia",
-      "iniciales": "In",
-      "sello": "piensa",
-      "tipo": "Investigación · Cartas",
-      "estado": "investigacion",
-      "nombre": "Infancia y pantallas",
-      "descripcion": "Celulares, pantallas y salud mental en niños y jóvenes: datos para la conversación que abrió la ley que regula los celulares en los colegios.",
-      "comoLoHice": "[Una línea sobre cómo lo trabajaste.]",
-      "acciones": [],
-      "ultimaVersion": "[Fecha o enlace]"
-    },
-    {
-      "id": "ruta",
-      "iniciales": "Rc",
-      "sello": "personal",
-      "tipo": "Mapa · Cultura",
-      "estado": "idea",
-      "nombre": "Ruta cultural de Valparaíso",
-      "descripcion": "Artistas, escritores, científicos y músicos que pasaron por el puerto, y las obras ligadas a la ciudad, en un recorrido para ver y caminar.",
-      "comoLoHice": "Todavía es una idea: primero reunir los nombres y lugares, después dibujar el mapa.",
-      "acciones": [],
-      "ultimaVersion": ""
-    },
-    {
-      "id": "cuentos",
-      "iniciales": "Bp",
-      "sello": "personal",
-      "tipo": "Escritura · Con mi papá",
-      "estado": "desarrollo",
-      "nombre": "Bajo el Peumo",
-      "descripcion": "Cuentos en verso para niños de 3 a 6 años, sobre los animales y la naturaleza de Chile. Yo escribo y mi papá dibuja. Ya hay un primer cuento bosquejado y viene el del queltehue.",
-      "comoLoHice": "Claude me ayuda a revisar ritmo y rima y a pensar la marca de la saga. Los versos y los dibujos son nuestros.",
-      "acciones": [],
-      "ultimaVersion": ""
-    },
-    {
-      "id": "maquina",
-      "iniciales": "Me",
-      "sello": "ia",
-      "tipo": "Herramienta · Escritura",
-      "estado": "desarrollo",
-      "nombre": "Máquina de escribir",
-      "descripcion": "Un editor para textos largos, con un revisor con IA y una ficha del proyecto (personajes, lugares, reglas) que mantiene todo coherente. La estoy convirtiendo en una app que cualquiera pueda usar.",
-      "comoLoHice": "Nació de una necesidad propia al escribir. La IA revisa coherencia y estilo; no escribe por mí.",
-      "acciones": [],
-      "ultimaVersion": ""
-    },
-    {
-      "id": "news",
-      "iniciales": "Nl",
-      "sello": "personal",
-      "tipo": "Escritura · Newsletter",
-      "estado": "idea",
-      "nombre": "Newsletter quincenal",
-      "descripcion": "Una carta cada dos semanas, con mi mirada, sobre temas variados: algunas más científicas, otras más humanistas.",
-      "comoLoHice": "",
-      "acciones": [],
-      "ultimaVersion": ""
-    },
-    {
       "id": "sitio",
+      "destacado": true,
       "iniciales": "Es",
       "sello": "ia",
       "tipo": "Sitio · Este escritorio",
@@ -244,6 +204,58 @@
         }
       ],
       "ultimaVersion": "Diciembre 2026"
+    },
+    {
+      "id": "cuentos",
+      "destacado": false,
+      "iniciales": "Bp",
+      "sello": "personal",
+      "tipo": "Escritura · Con mi papá",
+      "estado": "desarrollo",
+      "nombre": "Bajo el Peumo",
+      "descripcion": "Cuentos en verso para niños de 3 a 6 años, sobre los animales y la naturaleza de Chile. Yo escribo y mi papá dibuja. Ya hay un primer cuento bosquejado y viene el del queltehue.",
+      "comoLoHice": "Claude me ayuda a revisar ritmo y rima y a pensar la marca de la saga. Los versos y los dibujos son nuestros.",
+      "acciones": [],
+      "ultimaVersion": ""
+    },
+    {
+      "id": "infancia",
+      "destacado": false,
+      "iniciales": "In",
+      "sello": "piensa",
+      "tipo": "Investigación · Cartas",
+      "estado": "investigacion",
+      "nombre": "Infancia y pantallas",
+      "descripcion": "Celulares, pantallas y salud mental en niños y jóvenes: datos para la conversación que abrió la ley que regula los celulares en los colegios.",
+      "comoLoHice": "[Una línea sobre cómo lo trabajaste.]",
+      "acciones": [],
+      "ultimaVersion": "[Fecha o enlace]"
+    },
+    {
+      "id": "ruta",
+      "destacado": false,
+      "iniciales": "Rc",
+      "sello": "personal",
+      "tipo": "Mapa · Cultura",
+      "estado": "idea",
+      "nombre": "Ruta cultural de Valparaíso",
+      "descripcion": "Artistas, escritores, científicos y músicos que pasaron por el puerto, y las obras ligadas a la ciudad, en un recorrido para ver y caminar.",
+      "comoLoHice": "Todavía es una idea: primero reunir los nombres y lugares, después dibujar el mapa.",
+      "acciones": [],
+      "ultimaVersion": ""
+    },
+    {
+      "id": "news",
+      "destacado": false,
+      "iniciales": "Nl",
+      "sello": "personal",
+      "tipo": "Escritura · Newsletter",
+      "estado": "idea",
+      "nombre": "Newsletter quincenal",
+      "descripcion": "Una carta cada dos semanas, con mi mirada, sobre temas variados: algunas más científicas, otras más humanistas.",
+      "comoLoHice": "",
+      "acciones": [],
+      "ultimaVersion": ""
     }
   ],
   "secciones": {

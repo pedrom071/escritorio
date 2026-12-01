@@ -44,6 +44,7 @@ Claude edita `contenido.json`, lo prueba y sube el cambio. En uno o dos minutos 
   "ultimaVersion": "Noviembre 2026" }
 ```
 
+- `destacado`: `true` lo muestra entre los 8 de la pantalla principal (en el orden del archivo); `false` lo deja en "Ver más proyectos".
 - `sello` define el color del marco: `ia` (con Claude, coral), `piensa` (P!ensa, magenta) o `personal` (latón).
 - `estado` puede ser: `idea`, `desarrollo`, `investigacion`, `validacion`, `uso`, `activo` o `publicado`.
 - Cada acción es un botón: con `copiar` copia ese texto; con `enlace` abre la página. Si no hay acciones, deja `[]`.
