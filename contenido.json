@@ -88,7 +88,7 @@
         },
         {
           "fondo": "claro",
-          "items": "Comidas: escribo lo que comí y Claude estima calorías y proteína\nEntrenamientos por tipo y zona de pulso\nPasos, peso y cintura\nUna revisión cada semana, con un solo ajuste",
+          "items": "Comidas: escribo lo que comí y Claude estima calorías, proteína, carbohidratos y grasa\nEntrenamientos por tipo y zona de pulso\nPasos, peso y cintura\nUna revisión cada semana, con un solo ajuste",
           "tipo": "pasos",
           "titulo": "Qué registra"
         },
