@@ -177,8 +177,8 @@ function loop(now){
   const glow = lampLevel();
   motes[0].draw(state.seatS < .999 ? glow : 0);
   motes[1].draw(state.seatS > .5 ? glow : 0);
-  const { day } = lightAt(hourNow()), t = now / 1000;
-  const sunLvl = day * (.75 + .25 * Math.sin(t * .21) * Math.sin(t * .13 + 1));   /* nubes que pasan: la luz sube y baja muy lento */
+  const { day, dim } = lightAt(hourNow()), t = now / 1000;
+  const sunLvl = day * (1 - .6 * dim) * (.72 + .28 * Math.sin(t * .21) * Math.sin(t * .13 + 1));   /* nubes que pasan: la luz sube y baja muy lento */
   motes[2].draw(state.seatS < .999 ? sunLvl : 0);
   motes[3].draw(state.seatS > .5 ? sunLvl : 0);
   $("sunWide").style.setProperty("--sun", sunLvl.toFixed(3)); $("sunPov").style.setProperty("--sun", sunLvl.toFixed(3));
@@ -359,19 +359,25 @@ function sunToday(){
 }
 function lightAt(h){
   const { rise, set } = sunToday();
-  const day = smooth(rise + .1, rise + .6, h) * (1 - smooth(set - .45, set + .05, h));
-  const dusk = Math.max(bump(h, set - .15, .95), .55 * bump(h, rise + .15, .7));
-  return { day, dusk };
+  /* las dos fotos se mezclan ~40 min, pero antes la de día se apaga y entibia y la de noche entra clara:
+     en el momento del cambio se parecen, así que no se nota el paso de una a otra */
+  const day = smooth(rise - .15, rise + .55, h) * (1 - smooth(set - .35, set + .35, h));
+  const dim = h < 12 ? 1 - smooth(rise + .1, rise + 1.4, h) : smooth(set - 1.6, set, h);
+  const lift = h < 12 ? smooth(rise - 1.4, rise, h) : 1 - smooth(set, set + 1.3, h);
+  const dusk = Math.max(.75 * bump(h, set - .1, .95), .45 * bump(h, rise + .15, .7));
+  return { day, dusk, dim, lift };
 }
 const lampOn = () => state.lamp === null ? lightAt(hourNow()).day < .5 : state.lamp;
 function lampLevel(){ const { day } = lightAt(hourNow()); return lampOn() ? clamp(1 - day * 1.2) : 0; }
 function updateClock(){ const t = fmt(liveHour()); document.querySelectorAll(".sui-clock").forEach(c => c.textContent = t); }
 function applyLight(){
-  const h = hourNow(), { day, dusk } = lightAt(h), on = lampOn();
+  const h = hourNow(), { day, dusk, dim, lift } = lightAt(h), on = lampOn();
   const set = (id, v) => { $(id).style.opacity = v.toFixed(3); };
-  /* la luz del día entra desde la ventana y se retira hacia ella: no se ven dos fotos a la vez */
-  const wipe = (id) => { const el = $(id); el.style.opacity = day > .002 ? "1" : "0"; el.style.setProperty("--dp", (day * 150 - 35).toFixed(1) + "%"); };
-  wipe("dayImg"); wipe("povDay"); set("dayChair", clamp((day * 150 - 14) / 35));
+  set("dayImg", day); set("dayChair", day); set("povDay", day);
+  const fd = dim > .002 ? `brightness(${(1 - .42 * dim).toFixed(3)}) saturate(${(1 - .2 * dim).toFixed(3)}) sepia(${(.22 * dim).toFixed(3)})` : "none";
+  const fn = lift > .002 ? `brightness(${(1 + .65 * lift).toFixed(3)}) saturate(${(1 - .22 * lift).toFixed(3)})` : "none";
+  ["dayImg", "dayChair", "povDay"].forEach(id => $(id).style.filter = fd);
+  ["nightImg", "nightChair", "povNight"].forEach(id => $(id).style.filter = fn);
   set("duskWash", dusk); set("povDusk", dusk);
   set("duskSky", dusk * .6); set("povDuskSky", dusk * .55);
   const glow = on ? 1 - .55 * day : 0, dk = on ? 0 : (1 - day) * .95;
@@ -404,8 +410,8 @@ function toggleLamp(){ state.lamp = !lampOn(); Sound.play("lamp"); applyLight();
 
 /* ================= polvo flotando en la luz de la lámpara ================= */
 class Motes {
-  constructor(canvas, beam, col = "255,226,180"){
-    this.c = canvas; this.g = canvas.getContext("2d"); this.beam = beam; this.col = col; this.p = []; this.dirty = false;
+  constructor(canvas, beam, col = "255,226,180", gain = 1, size = 1){
+    this.c = canvas; this.g = canvas.getContext("2d"); this.beam = beam; this.col = col; this.gain = gain; this.size = size; this.p = []; this.dirty = false;
     for (let i = 0; i < 46; i++) this.p.push(this.spawn(true));
   }
   spawn(any){
@@ -426,42 +432,53 @@ class Motes {
       const dx = (p.x - this.beam.x) / this.beam.rx, dy = (p.y - this.beam.y) / this.beam.ry;
       if (dx * dx + dy * dy > 1.1 || p.life > 1) { this.p[i] = this.spawn(false); continue; }
       const fade = Math.sin(Math.PI * p.life) * (1 - Math.min(1, dx * dx + dy * dy));
-      const a = level * fade * (.35 + .35 * Math.sin(t * 1.3 + p.ph));
+      const a = Math.min(1, level * this.gain * fade * (.35 + .35 * Math.sin(t * 1.3 + p.ph)));
       if (a <= .01) continue;
       g.fillStyle = `rgba(${this.col},${a.toFixed(3)})`;
-      g.beginPath(); g.arc(p.x * W, p.y * H, p.s, 0, 6.283); g.fill();
+      g.beginPath(); g.arc(p.x * W, p.y * H, p.s * this.size, 0, 6.283); g.fill();
     }
   }
 }
 const motes = [ new Motes($("motesWide"), { x:65, y:54, rx:9, ry:19 }), new Motes($("motesPov"), { x:70, y:45, rx:10, ry:21 }),
   /* de día: polvo en el rayo de sol que entra por la ventana */
-  new Motes($("sunMotesWide"), { x:30, y:57, rx:12, ry:17 }, "255,250,236"), new Motes($("sunMotesPov"), { x:24, y:55, rx:13, ry:19 }, "255,250,236") ];
+  new Motes($("sunMotesWide"), { x:30, y:57, rx:12, ry:17 }, "255,250,236", 2.2, 1.35), new Motes($("sunMotesPov"), { x:24, y:55, rx:13, ry:19 }, "255,250,236", 2.2, 1.4) ];
 
 /* ================= la ventana viva: brillos en el mar de día, luces que titilan de noche ================= */
-const GLINTS = {"povDay":[[8.4,45.4],[7.8,39.4],[1.7,50.0],[2.5,38.6],[3.4,36.3],[2.6,43.5],[3.9,49.8],[6.1,45.4],[5.1,39.7],[3.4,41.5],[3.9,32.9],[6.0,41.6],[7.7,43.5],[1.9,36.3],[1.4,41.6],[3.2,48.3],[6.2,44.0],[1.9,37.7],[4.0,38.3],[2.0,48.5],[9.2,36.4],[7.9,41.0],[8.5,47.1],[5.5,44.3],[3.3,39.4],[7.4,37.2],[7.1,42.3],[8.9,38.1],[2.5,33.5],[4.5,42.7],[1.5,35.0],[4.0,47.1],[4.6,48.8],[0.1,35.8],[6.8,38.0],[6.7,35.8],[1.7,33.5],[1.2,45.6],[5.0,34.0],[3.9,40.1],[5.8,36.5],[9.5,39.0],[8.8,44.4],[6.7,50.2],[1.2,48.6],[2.4,40.5],[5.2,41.4],[0.8,42.3],[5.5,48.5],[8.2,36.0],[7.7,45.1],[2.7,46.1],[1.0,32.5],[7.4,47.7],[5.1,50.7],[1.6,47.2],[5.6,38.3],[4.3,45.0],[5.7,35.3],[8.6,39.8]],"povNight":[[4.0,29.4],[15.9,41.8],[8.0,30.6],[10.1,31.9],[9.3,30.9],[15.1,44.7],[6.8,30.6],[13.6,35.0],[11.2,31.6],[12.7,35.7],[5.3,30.6],[13.8,37.3],[14.6,31.4],[11.8,33.3],[1.5,29.8],[16.6,47.1],[15.1,40.1],[14.8,37.7],[9.2,27.0],[16.9,42.6],[12.6,38.9],[17.2,39.3],[16.6,45.0],[17.3,46.1],[2.3,30.7],[8.7,24.5],[8.8,33.1],[12.1,31.1],[17.2,35.3],[15.4,48.9],[12.7,34.2],[9.9,23.9],[11.2,35.5],[6.1,31.6],[17.4,44.6],[6.0,29.4],[9.7,28.7],[17.4,48.5],[3.6,30.9],[7.0,32.2],[2.4,29.2],[12.7,27.4],[17.0,50.2],[11.4,38.3],[17.2,40.9],[17.1,36.8],[10.6,34.5],[3.8,23.8],[9.7,33.6],[4.8,23.2],[2.1,24.3],[14.3,43.0],[0.2,30.5],[0.4,24.0],[5.6,24.7],[6.8,24.2],[12.2,37.1],[12.0,24.2],[17.2,31.6],[12.3,40.8],[7.8,24.0],[4.6,31.8],[14.3,39.9],[16.5,48.7],[12.6,29.9],[11.0,24.2],[15.7,50.3],[1.0,25.2],[6.3,22.9],[15.2,23.7]],"wideDay":[[6.7,43.6],[7.9,41.7],[9.0,51.1],[7.8,46.9],[7.2,40.9],[12.7,49.5],[9.5,44.4],[8.6,41.2],[7.0,42.5],[12.1,48.9],[7.2,45.9],[10.8,47.0],[8.1,49.4],[10.9,45.4],[8.8,52.9],[9.6,41.7],[8.9,55.3],[6.9,56.5],[5.2,41.6],[5.5,44.7],[8.2,51.5],[5.3,58.5],[11.4,50.7],[9.3,47.2],[5.8,48.9],[8.0,45.4],[14.0,49.4],[6.4,51.5],[8.8,49.9],[9.4,48.8],[11.7,47.8],[7.1,48.1],[13.2,42.8],[7.0,59.1],[8.1,55.0],[11.0,52.0],[12.3,42.8],[8.6,43.2],[12.1,44.1],[12.7,45.9],[11.2,43.1],[5.2,47.4],[10.0,43.0],[5.9,55.5],[9.5,56.0],[10.4,49.9],[11.8,52.6],[9.2,45.7],[5.8,46.3],[6.2,57.9],[5.8,53.9],[5.7,57.0],[6.7,46.9],[7.1,51.0],[9.9,52.1],[12.0,46.5],[7.6,44.2],[12.1,50.2],[10.7,53.4],[9.8,54.1]],"wideNight":[[21.4,48.1],[20.1,38.1],[14.6,37.7],[19.3,44.5],[8.6,36.5],[17.9,37.7],[5.1,36.1],[22.0,51.1],[12.2,37.1],[20.7,50.8],[16.1,37.7],[9.4,37.5],[18.9,41.7],[19.8,43.1],[22.9,54.6],[17.4,39.9],[18.2,45.3],[22.6,43.1],[15.2,34.0],[6.7,31.6],[22.5,56.9],[10.1,31.2],[22.6,45.7],[24.0,41.2],[7.7,35.9],[22.7,52.1],[20.7,46.4],[18.2,43.3],[13.9,36.4],[15.5,35.6],[17.0,42.7],[21.2,56.1],[10.7,36.8],[22.3,48.8],[6.0,36.2],[17.0,38.2],[15.6,39.1],[20.8,54.8],[11.4,38.2],[16.4,40.9],[20.5,44.1],[14.7,39.9],[22.0,54.7],[13.0,38.8],[11.2,35.2],[17.1,44.6],[14.7,31.7],[22.0,53.2],[15.7,31.2],[9.9,35.9],[17.7,31.4],[6.7,37.2],[17.9,46.8],[13.8,31.1],[23.2,50.4],[20.4,32.5],[21.2,37.9],[8.6,31.5],[16.8,31.5],[12.7,31.6],[18.3,34.3],[13.9,39.2],[18.4,40.5],[7.7,32.3],[22.6,38.2],[22.0,47.0],[15.5,40.6],[24.3,37.0],[19.3,46.6],[7.6,37.4]]};
+const GLINTS = {"povDay":[[7.7,35.3],[5.1,39.1],[8.9,37.1],[5.8,48.6],[7.6,47.0],[10.2,41.5],[10.5,37.5],[0.2,44.5],[1.4,40.3],[8.6,44.8],[2.7,35.5],[7.6,44.8],[0.5,37.9],[3.2,41.9],[2.7,40.1],[9.7,47.7],[8.6,41.9],[7.6,40.1],[4.5,42.5],[7.0,39.7],[8.0,42.7],[2.3,46.2],[8.5,49.8],[2.2,34.3],[8.3,48.0],[4.4,33.4],[0.5,39.8],[2.6,33.1],[4.0,37.0],[6.0,41.9],[3.6,33.2],[6.4,44.9],[10.4,48.6],[5.4,40.5],[4.3,35.4],[5.1,34.3],[6.2,36.0],[9.6,44.1],[1.5,33.5],[6.2,49.6],[1.3,48.3],[1.9,35.9],[10.5,38.8],[1.3,36.4],[5.1,46.8],[10.3,44.1],[4.5,46.3],[2.4,38.1],[0.4,35.4],[1.1,41.5],[4.0,44.3],[8.1,36.1],[6.9,46.2],[5.1,37.9],[9.8,38.1],[1.0,43.9],[9.3,42.7],[3.6,34.3],[5.8,39.1],[5.9,46.4],[9.3,41.4],[8.5,46.6],[0.1,41.8],[7.1,34.0],[3.5,42.9],[8.8,39.9],[8.6,43.3],[7.8,41.2],[6.4,42.8],[3.0,49.7],[3.5,39.1],[3.1,43.9],[3.9,46.6],[2.6,41.7],[0.1,33.5],[10.0,45.6],[3.0,46.9],[0.7,49.5],[4.2,41.2],[0.2,27.1],[9.5,49.9],[0.5,47.2],[2.8,45.4],[5.9,37.4],[6.9,36.7],[0.1,48.9],[7.1,43.5],[7.9,46.0],[3.3,37.3],[2.1,39.4]],"povNight":[[4.0,29.4],[15.9,41.8],[8.0,30.6],[10.1,31.9],[9.3,30.9],[15.1,44.7],[6.8,30.6],[13.6,35.0],[11.2,31.6],[12.7,35.7],[5.3,30.6],[13.8,37.3],[14.6,31.4],[11.8,33.3],[1.5,29.8],[16.6,47.1],[15.1,40.1],[14.8,37.7],[9.2,27.0],[16.9,42.6],[12.6,38.9],[17.2,39.3],[16.6,45.0],[17.3,46.1],[2.3,30.7],[8.7,24.5],[8.8,33.1],[12.1,31.1],[17.2,35.3],[15.4,48.9],[12.7,34.2],[9.9,23.9],[11.2,35.5],[6.1,31.6],[17.4,44.6],[6.0,29.4],[9.7,28.7],[17.4,48.5],[3.6,30.9],[7.0,32.2],[2.4,29.2],[12.7,27.4],[17.0,50.2],[11.4,38.3],[17.2,40.9],[17.1,36.8],[10.6,34.5],[3.8,23.8],[9.7,33.6],[4.8,23.2],[2.1,24.3],[14.3,43.0],[0.2,30.5],[0.4,24.0],[5.6,24.7],[6.8,24.2],[12.2,37.1],[12.0,24.2],[17.2,31.6],[12.3,40.8],[7.8,24.0],[4.6,31.8],[14.3,39.9],[16.5,48.7],[12.6,29.9],[11.0,24.2],[15.7,50.3],[1.0,25.2],[6.3,22.9],[15.2,23.7]],"wideDay":[[6.7,43.6],[7.9,41.7],[9.0,51.1],[7.8,46.9],[7.2,40.9],[12.7,49.5],[9.5,44.4],[8.6,41.2],[7.0,42.5],[12.1,48.9],[7.2,45.9],[10.8,47.0],[8.1,49.4],[10.9,45.4],[8.8,52.9],[9.6,41.7],[8.9,55.3],[6.9,56.5],[5.2,41.6],[5.5,44.7],[8.2,51.5],[5.3,58.5],[11.4,50.7],[9.3,47.2],[5.8,48.9],[8.0,45.4],[14.0,49.4],[6.4,51.5],[8.8,49.9],[9.4,48.8],[11.7,47.8],[7.1,48.1],[13.2,42.8],[7.0,59.1],[8.1,55.0],[11.0,52.0],[12.3,42.8],[8.6,43.2],[12.1,44.1],[12.7,45.9],[11.2,43.1],[5.2,47.4],[10.0,43.0],[5.9,55.5],[9.5,56.0],[10.4,49.9],[11.8,52.6],[9.2,45.7],[5.8,46.3],[6.2,57.9],[5.8,53.9],[5.7,57.0],[6.7,46.9],[7.1,51.0],[9.9,52.1],[12.0,46.5],[7.6,44.2],[12.1,50.2],[10.7,53.4],[9.8,54.1]],"wideNight":[[21.4,48.1],[20.1,38.1],[14.6,37.7],[19.3,44.5],[8.6,36.5],[17.9,37.7],[5.1,36.1],[22.0,51.1],[12.2,37.1],[20.7,50.8],[16.1,37.7],[9.4,37.5],[18.9,41.7],[19.8,43.1],[22.9,54.6],[17.4,39.9],[18.2,45.3],[22.6,43.1],[15.2,34.0],[6.7,31.6],[22.5,56.9],[10.1,31.2],[22.6,45.7],[24.0,41.2],[7.7,35.9],[22.7,52.1],[20.7,46.4],[18.2,43.3],[13.9,36.4],[15.5,35.6],[17.0,42.7],[21.2,56.1],[10.7,36.8],[22.3,48.8],[6.0,36.2],[17.0,38.2],[15.6,39.1],[20.8,54.8],[11.4,38.2],[16.4,40.9],[20.5,44.1],[14.7,39.9],[22.0,54.7],[13.0,38.8],[11.2,35.2],[17.1,44.6],[14.7,31.7],[22.0,53.2],[15.7,31.2],[9.9,35.9],[17.7,31.4],[6.7,37.2],[17.9,46.8],[13.8,31.1],[23.2,50.4],[20.4,32.5],[21.2,37.9],[8.6,31.5],[16.8,31.5],[12.7,31.6],[18.3,34.3],[13.9,39.2],[18.4,40.5],[7.7,32.3],[22.6,38.2],[22.0,47.0],[15.5,40.6],[24.3,37.0],[19.3,46.6],[7.6,37.4]]};
 class Sparkles {
   constructor(canvas, sea, lights){
-    this.c = canvas; this.g = canvas.getContext("2d"); this.dirty = false;
-    const mk = (a) => a.map(([x, y]) => ({ x, y, ph:Math.random() * 6.28, w:.35 + Math.random() * .9, s:.6 + Math.random() * .8 }));
-    this.sea = mk(sea); this.lights = mk(lights);
+    this.c = canvas; this.g = canvas.getContext("2d"); this.dirty = false; this.sea = sea; this.last = 0;
+    this.lights = lights.map(([x, y]) => ({ x, y, ph:Math.random() * 6.28, w:.35 + Math.random() * .9, s:.6 + Math.random() * .8 }));
+    this.glit = Array.from({ length:sea.length ? 150 : 0 }, () => this.spawn(true));
+  }
+  /* un reflejo de sol en el agua: un trazo fino y horizontal que aparece y se va en menos de un segundo */
+  spawn(any){
+    const [bx, by] = this.sea[Math.floor(Math.random() * this.sea.length)];
+    return { x:bx + (Math.random() - .5) * 1.6, y:by + (Math.random() - .5) * 1.2, life:any ? Math.random() * 2 - 1 : -Math.random() * 1.6,
+      dur:.25 + Math.random() * .6, len:3 + Math.random() * 5, a:.55 + Math.random() * .45 };
   }
   resize(sw, sh){ this.c.width = Math.max(1, Math.round(sw * .75)); this.c.height = Math.max(1, Math.round(sh * .75)); this.k = sw / 1680; }
   draw(day, night){
-    const { c, g } = this;
+    const { c, g } = this, now = performance.now() / 1000, dt = Math.min(.1, now - (this.last || now)); this.last = now;
     if ((day <= .02 && night <= .02) || reduce) { if (this.dirty) { g.clearRect(0, 0, c.width, c.height); this.dirty = false; } return; }
     this.dirty = true; g.clearRect(0, 0, c.width, c.height);
-    const W = c.width / 100, H = c.height / 100, t = performance.now() / 1000, k = Math.max(.6, this.k || 1);
-    if (day > .02) for (const p of this.sea) {                      /* destellos cortos, como sol sobre el agua */
-      const v = Math.pow(Math.max(0, Math.sin(t * p.w * 1.7 + p.ph)), 14) * day;
-      if (v < .02) continue;
-      const x = p.x * W, y = p.y * H, r = (1.2 + 2.2 * v) * p.s * k;
-      g.fillStyle = `rgba(255,252,240,${(v * .9).toFixed(3)})`; g.beginPath(); g.arc(x, y, r * .45, 0, 6.283); g.fill();
-      g.fillStyle = `rgba(255,250,235,${(v * .25).toFixed(3)})`; g.beginPath(); g.arc(x, y, r * 1.4, 0, 6.283); g.fill();
+    const W = c.width / 100, H = c.height / 100, k = Math.max(.6, (this.k || 1) * .75);
+    if (day > .02) for (let i = 0; i < this.glit.length; i++) {
+      const p = this.glit[i]; p.life += dt / p.dur;
+      if (p.life > 1) { this.glit[i] = this.spawn(false); continue; }
+      if (p.life < 0) continue;
+      const v = Math.pow(Math.sin(Math.PI * p.life), 2) * p.a * day;
+      const x = p.x * W, y = p.y * H, L = p.len * k, T = Math.max(1, 1.4 * k);
+      g.fillStyle = `rgba(252,254,255,${Math.min(1, v * 1.1).toFixed(3)})`; g.fillRect(x - L / 2, y - T / 2, L, T);
+      g.fillStyle = `rgba(235,245,255,${(v * .22).toFixed(3)})`; g.fillRect(x - L * .9, y - T * 1.4, L * 1.8, T * 2.8);
     }
-    if (night > .02) for (const p of this.lights) {                 /* las luces de la costa respiran, sin parpadear */
-      const v = (.15 + .55 * Math.pow(.5 + .5 * Math.sin(t * p.w * .9 + p.ph), 3)) * night;
-      const x = p.x * W, y = p.y * H, r = 2.4 * p.s * k;
-      g.fillStyle = `rgba(255,214,150,${(v * .55).toFixed(3)})`; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+    if (night > .02) {
+      const t = now;
+      for (const p of this.lights) {                                /* las luces de la costa respiran, sin parpadear */
+        const v = (.15 + .55 * Math.pow(.5 + .5 * Math.sin(t * p.w * .9 + p.ph), 3)) * night;
+        const x = p.x * W, y = p.y * H, r = 2.4 * p.s * Math.max(.6, this.k || 1);
+        g.fillStyle = `rgba(255,214,150,${(v * .55).toFixed(3)})`; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+      }
     }
   }
 }
