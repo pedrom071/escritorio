@@ -66,13 +66,13 @@
       "categoria": "herramientas",
       "estado": "personal",
       "nombre": "Seguimiento diario y panel Garmin",
-      "iniciales": "Sd",
+      "iniciales": "",
       "descripcion": "Una app para registrar cada día comidas, entrenamientos y pasos. Claude estima calorías y proteína a partir de lo que escribo, y mi reloj Garmin alimenta un panel que se actualiza solo cada semana.",
       "mostrarComo": true,
       "comoLoHice": "La fuimos armando por partes y ajustando con el uso: sumar la bicicleta, separar el trote por zonas, contar los pasos aunque la caminata no quede como actividad.",
       "acciones": [
         {
-          "copiar": "Quiero armar una app web simple de seguimiento diario para mi entrenamiento y alimentación.\n- Hoy: registrar comidas (escribo en palabras lo que comí y la IA estima calorías y proteína, que puedo corregir), entrenamientos (tipo, duración, zona), pasos, peso y cintura.\n- Semana: promedios contra mis metas, sesiones hechas contra las planificadas y un gráfico simple.\n- Progreso: peso y cintura con promedio de 7 días, metas editables y descarga en CSV.\n- Un botón de revisión semanal que lea mi semana y proponga un solo ajuste.\nEmpieza con una versión mínima que pueda usar desde el celular hoy mismo; después sumamos lo demás.",
+          "copiar": "Quiero que me ayudes a construir una app web simple para hacer seguimiento diario de mi alimentación y entrenamiento, y evaluar mi progreso cada semana.\n\nCONTEXTO\n- La voy a usar sobre todo desde el celular, varias veces al día, en menos de un minuto cada vez.\n- Mi objetivo: [por ejemplo: bajar grasa sin perder músculo / preparar una carrera / comer más proteína].\n- Mis metas diarias de partida: proteína [__ g], calorías [__ kcal], sesiones por semana [__]. Deben poder editarse.\n\nQUÉ DEBE HACER\n1. Hoy: registrar comidas escribiendo en palabras lo que comí (por ejemplo \"2 huevos, pan con palta y café\"). La IA estima calorías, proteína, carbohidratos y grasa; yo puedo corregir los valores antes de guardar.\n2. Registrar entrenamientos con tipo (trote suave, intervalos, gym, bicicleta, natación…), duración y zona de pulso; además pasos del día, peso y cintura cuando los tenga.\n3. Mostrar arriba cuánto llevo del día contra mis metas, con barras simples.\n4. Semana: promedios de proteína y calorías, sesiones hechas contra las planificadas, pasos promedio y un gráfico por día.\n5. Progreso: peso y cintura con promedio móvil de 7 días, y si mi ritmo está dentro de un rango que yo defino.\n6. Un botón \"Revisión semanal\" que lea mi semana y me proponga UN solo ajuste concreto para la próxima, no una lista larga.\n7. Descargar todos mis datos en CSV.\n\nDATOS Y PRIVACIDAD\n- Los datos son solo míos: guárdalos de forma que persistan entre días y dispositivos, sin compartirlos.\n\nDISEÑO\n- Limpio, con números grandes y legibles, pensado para una mano. Sin pantallas de bienvenida ni pasos de configuración largos.\n\nCÓMO TRABAJAMOS\n- Parte con una versión mínima que pueda usar hoy mismo: registro de comidas con estimación, entrenamientos y la vista Hoy.\n- Después sumamos Semana, Progreso y la revisión semanal, ajustando según lo que realmente use.\n- Pregúntame solo lo indispensable antes de empezar.",
           "texto": "Copiar el prompt para armar la tuya",
           "tipo": "prompt"
         }
@@ -95,8 +95,9 @@
           "titulo": "Por qué lo armé"
         },
         {
-          "fondo": "oscuro",
-          "texto": "[Captura de la app, sin tus datos]",
+          "fondo": "claro",
+          "imagen": "img/proyectos/09860bff0c2bc1838ddd47248847f6b0.jpg",
+          "texto": "Pantallas de ejemplo: Hoy, Semana y Progreso. Datos ficticios.",
           "tipo": "imagen",
           "titulo": "Así se ve"
         }
@@ -115,7 +116,7 @@
       "comoLoHice": "Corre en mi computador, con avisos al celular y un panel local que explica cómo funciona. Por ahora en prueba, sin pagar nada.",
       "acciones": [
         {
-          "copiar": "Quiero un monitor de mercados de predicción (por ejemplo Polymarket) que corra en mi computador.\n- Revisa cada cierto tiempo los mercados que elija y detecta saltos bruscos de probabilidad.\n- Me avisa al celular (por ejemplo con ntfy) solo cuando el salto supera un umbral que yo defino.\n- Registra cada alerta y simula qué habría pasado si hubiera seguido la señal, siempre en %, para saber si el motor sirve antes de arriesgar nada.\n- Un panel local, fácil de leer, que explique cómo funciona y muestre los resultados acumulados.\nSin servicios pagados por ahora.",
+          "copiar": "Quiero un monitor de mercados de predicción (por ejemplo Polymarket) que corra en mi computador y me avise cuando una probabilidad cambia de golpe, para tener información rápida y evaluar si vale la pena actuar.\n\nQUÉ DEBE HACER\n1. Revisar cada [5] minutos los mercados que yo elija (por categoría o por lista), usando la API pública.\n2. Detectar saltos bruscos: cuando la probabilidad de un resultado se mueve más de [10] puntos en menos de [30] minutos. Los umbrales deben poder ajustarse por categoría.\n3. Avisarme al celular solo en esos casos (por ejemplo con ntfy, gratis), con el mercado, el salto, el precio y un enlace. Algunas categorías (por ejemplo deportes) se registran sin avisar.\n4. Registrar cada alerta y simular qué habría pasado si hubiera seguido la señal: resultado en %, a distintos plazos y al cierre del mercado.\n5. Un panel local, fácil de leer, con: alertas recientes, resultados de la simulación acumulados (cuántas alertas, % a favor, resultado promedio) y una sección \"Cómo funciona\" en lenguaje simple.\n\nRESTRICCIONES\n- Sin servicios pagados. Que corra en [Windows/Mac] y se pueda dejar encendido.\n- Nada de apuestas automáticas: solo avisa y registra. Yo decido.\n- Explícame cómo instalarlo y cómo dejarlo corriendo, paso a paso.\n\nCÓMO TRABAJAMOS\n- Primero el monitor con avisos; después la simulación; al final el panel.\n- Después de unas semanas revisamos juntos los resultados para ver si el motor sirve.",
           "texto": "Copiar el prompt",
           "tipo": "prompt"
         }
@@ -130,6 +131,13 @@
           "items": "Vigila los mercados que elijo\nDetecta cuando una probabilidad salta sobre un umbral\nAvisa al celular\nRegistra cada alerta y simula el resultado, en %",
           "tipo": "pasos",
           "titulo": "Cómo funciona"
+        },
+        {
+          "fondo": "oscuro",
+          "imagen": "img/proyectos/d309cc0248feeb854b24d7a8ad425144.jpg",
+          "texto": "Maqueta con mercados ficticios.",
+          "tipo": "imagen",
+          "titulo": "El panel"
         }
       ],
       "ultimaVersion": "Noviembre 2026"
@@ -146,7 +154,7 @@
       "comoLoHice": "Comparto la estructura, no mis números. La plantilla deja en blanco lo que cada uno debe definir.",
       "acciones": [
         {
-          "copiar": "Ayúdame a seguir mis inversiones con estas reglas (yo pongo los números):\n1. Portafolio objetivo: [lista de instrumentos y % de cada uno, por tipo de riesgo].\n2. Caída máxima que tolero en la cartera completa sin vender: [ej. −20%].\n3. Revisión diaria silenciosa: solo avísame si algo se sale de rango o pasa algo relevante.\n4. Revisión semanal completa: cómo va cada parte contra el objetivo y qué haría con mi próximo aporte para volver al equilibrio.\n5. Ideas nuevas: si aparece algo que valga la pena, inclúyelo en el análisis, con pros y contras.\nTú propones; yo decido y doy el OK antes de cualquier movimiento. Esto no es asesoría financiera.",
+          "copiar": "Quiero que me ayudes a hacer seguimiento de mis inversiones con reglas claras que defino yo. Tú propones; yo decido y doy el OK antes de cualquier movimiento. Entiendo que esto no es asesoría financiera.\n\nMI ESTRUCTURA\n1. Portafolio objetivo, por tipo de riesgo: [por ejemplo: acciones EE. UU. 40%, acciones resto del mundo 15%, bonos 25%, sectores defensivos 10%, otros 10%]. Lo que importa es la diversificación y el equilibrio riesgo/retorno, no instrumentos exactos.\n2. Caída máxima que tolero en la cartera completa sin vender: [por ejemplo −20%].\n3. Aportes: cada [mes] agrego [monto]. Úsalos para volver al objetivo antes que vender; si el mercado está volátil, sugiere invertir en tramos.\n\nREVISIONES\n4. Revisión diaria silenciosa: solo avísame si algo se sale de rango (una posición que se aleja mucho del objetivo, una caída cercana a mi límite, una noticia relevante de algo que tengo).\n5. Revisión semanal completa: peso actual contra objetivo de cada parte, rendimiento de la semana, qué haría con mi próximo aporte y por qué, en lenguaje simple.\n6. Ideas nuevas: si aparece algo que valga la pena (un ETF que diversifica mejor, por ejemplo), inclúyelo en la revisión con pros, contras y cómo cambiaría el equilibrio. Nunca lo compres sin mi OK.\n\nFORMATO\n- Corto y claro: primero la conclusión, después el detalle. Sin jerga innecesaria.\n- Si una recomendación depende de un supuesto, dilo.",
           "texto": "Llevarse la plantilla",
           "tipo": "prompt"
         }
@@ -161,6 +169,13 @@
           "items": "Un portafolio objetivo, por tipo de riesgo\nUn límite de caída que fijo yo\nRevisión diaria silenciosa: solo avisa si algo se sale de rango\nRevisión completa cada semana\nClaude propone; yo decido",
           "tipo": "pasos",
           "titulo": "La estructura"
+        },
+        {
+          "fondo": "claro",
+          "imagen": "img/proyectos/4537fb8e60e1232c3cbd109fdca8d93d.jpg",
+          "texto": "Ejemplo de la estructura, sin datos reales.",
+          "tipo": "imagen",
+          "titulo": "La revisión semanal"
         }
       ],
       "ultimaVersion": "Noviembre 2026"
@@ -175,11 +190,30 @@
       "descripcion": "Un editor para textos largos, con un revisor con IA y una ficha del proyecto (personajes, lugares, reglas) que mantiene todo coherente. La estoy convirtiendo en una app que cualquiera pueda usar.",
       "mostrarComo": true,
       "comoLoHice": "Nació de una necesidad propia al escribir. La IA revisa coherencia y estilo; no escribe por mí.",
-      "acciones": [],
+      "acciones": [
+        {
+          "copiar": "Quiero una herramienta para escribir textos largos (una novela, un ensayo, un libro) con un revisor que me ayude a mantener todo coherente, sin escribir por mí.\n\nQUÉ DEBE TENER\n1. Un editor cómodo y limpio, con el texto organizado por capítulos o partes, y guardado automático.\n2. Una \"ficha del proyecto\": personajes (con sus rasgos), lugares, fechas y reglas del mundo o del texto, que pueda editar a medida que escribo.\n3. Un revisor que lea lo que escribo y marque, en un panel al lado:\n   - incoherencias con la ficha (un personaje zurdo que hace algo con la derecha, una casa que cambia de color),\n   - problemas de ritmo (frases muy largas, párrafos que se arrastran),\n   - repeticiones de palabras o muletillas.\n   Cada observación debe señalar el fragmento exacto y poder descartarse.\n4. Un revisor básico sin IA (reglas simples) y, si conecto una IA, que esta consolide y corrija esas observaciones en vez de sumar otras encima.\n5. La IA nunca reescribe mi texto: solo señala y sugiere.\n\nCÓMO TRABAJAMOS\n- Parte por el editor con capítulos y la ficha. Después el revisor sin IA. Al final la revisión con IA.\n- Más adelante quiero que otras personas puedan usarla con su propia cuenta.",
+          "texto": "Copiar el prompt",
+          "tipo": "prompt"
+        }
+      ],
       "pantallas": [
         {
           "fondo": "oscuro",
           "tipo": "portada"
+        },
+        {
+          "fondo": "claro",
+          "items": "Escribes en un editor limpio, por capítulos\nUna ficha guarda personajes, lugares y reglas\nEl revisor marca incoherencias, ritmo y repeticiones\nLa IA señala y sugiere; no escribe por ti",
+          "tipo": "pasos",
+          "titulo": "Qué hace"
+        },
+        {
+          "fondo": "oscuro",
+          "imagen": "img/proyectos/f57f83346e1f5ff165ffeff19d248d36.jpg",
+          "texto": "Maqueta con un texto ficticio.",
+          "tipo": "imagen",
+          "titulo": "El editor y el revisor"
         }
       ],
       "ultimaVersion": ""
@@ -199,12 +233,30 @@
           "enlace": "https://github.com/pedrom071/piensa/tree/main/agenda",
           "texto": "Ver el código",
           "tipo": "codigo"
+        },
+        {
+          "copiar": "Quiero una herramienta propia para agendar entrevistas, reuniones o citas, sin pagar servicios externos, que pueda reutilizar para distintos programas de mi organización.\n\nQUÉ DEBE HACER\n1. Configurar días, horarios disponibles, duración de cada cita y si es presencial u online.\n2. Una página pública (un enlace) donde cada persona elige un horario libre y deja nombre, correo y [otros datos].\n3. Al reservar: crear el evento en mi Google Calendar, enviar la invitación por correo a la persona (y opcionalmente a otras personas, como un jurado) y cerrar ese horario para los demás.\n4. Una planilla con todas las reservas, que pueda revisar y exportar.\n5. Personalizable por programa: nombre, colores y logo.\n\nCÓMO\n- Google Apps Script + Google Sheets + Google Calendar por detrás; la página pública en GitHub Pages (gratis).\n- Explícame paso a paso cómo instalarla y cómo crear una nueva agenda para otro programa.\n- Parte por el caso más simple: un programa, una semana de horarios, citas presenciales de [30] minutos.",
+          "texto": "Copiar el prompt",
+          "tipo": "prompt"
         }
       ],
       "pantallas": [
         {
           "fondo": "oscuro",
           "tipo": "portada"
+        },
+        {
+          "fondo": "claro",
+          "items": "Se definen los días y horarios disponibles\nSe comparte un enlace\nCada persona elige un horario libre y deja sus datos\nLlega la invitación por correo y el horario se cierra",
+          "tipo": "pasos",
+          "titulo": "Cómo funciona"
+        },
+        {
+          "fondo": "claro",
+          "imagen": "img/proyectos/39bc0cd7b58ac978d30ccb4a260aa8af.jpg",
+          "texto": "Maqueta con un programa ficticio.",
+          "tipo": "imagen",
+          "titulo": "La página de reserva"
         }
       ],
       "ultimaVersion": "Noviembre 2026"
@@ -226,16 +278,24 @@
           "tipo": "portada"
         },
         {
-          "cifra": "[Cifra]",
+          "cifra": "1,16",
           "fondo": "claro",
+          "texto": "El mínimo histórico. El nivel de reemplazo es 2,1. Fuente: INE.",
           "tipo": "cifra",
-          "titulo": "[Tasa de fecundidad en Chile, con año y fuente]"
+          "titulo": "hijos por mujer en Chile en 2023"
         },
         {
           "fondo": "acento",
           "texto": "En Chile no es necesariamente falta de deseo de tener hijos: cambió lo que entendemos por éxito y se postergó formar familia.",
           "tipo": "texto",
           "titulo": "Dónde pongo el foco"
+        },
+        {
+          "fondo": "oscuro",
+          "imagen": "img/proyectos/0931932ccb689a2662d412a0f3384f85.jpg",
+          "texto": "Diagnóstico, por qué y dónde actuar.",
+          "tipo": "imagen",
+          "titulo": "La presentación, en tres partes"
         }
       ],
       "ultimaVersion": "Noviembre 2026"
@@ -277,8 +337,10 @@
         },
         {
           "fondo": "claro",
-          "texto": "[Un gráfico del boletín]",
-          "tipo": "imagen"
+          "imagen": "img/proyectos/7edd05dbc6ea8875a00be6e9244ee10d.jpg",
+          "texto": "Formato del boletín; las barras no muestran datos reales.",
+          "tipo": "imagen",
+          "titulo": "El boletín"
         }
       ],
       "ultimaVersion": "[Fecha de publicación]"
@@ -300,7 +362,7 @@
           "tipo": "codigo"
         },
         {
-          "copiar": "Quiero un sitio personal que no sea una lista de enlaces: una habitación en primera persona, mi escritorio, donde cada objeto abre una parte de lo que hago (proyectos, columnas, en qué ando, contacto).\n- Fotos generadas con IA de la misma escena: de pie y sentado, de día y de noche, alineadas entre sí.\n- La luz sigue la hora real de mi ciudad y hay sonido ambiente que se puede apagar.\n- Todo el texto vive en un archivo (contenido.json) para actualizarlo sin tocar el diseño.\n- Publicado gratis en GitHub Pages.\nVamos por partes: primero una maqueta navegable, después el sitio real.",
+          "copiar": "Quiero un sitio personal que no sea una lista de enlaces sino un lugar para explorar: mi escritorio, visto en primera persona, donde cada objeto abre una parte de lo que hago.\n\nLA IDEA\n- Al entrar, estás sentado frente a mi escritorio. El computador abre mis proyectos; los papeles, mis columnas; el cuaderno, en qué ando; el mapa, mi recorrido; la ventana, [mi trabajo o mi ciudad]; el café, cómo contactarme; los libros, sobre mí.\n- Debe sentirse real y tranquilo, no como una web corporativa.\n\nCÓMO\n1. Fotos de la misma habitación hechas con IA: de pie y sentado, de día y de noche, con todos los objetos en el mismo lugar para que se puedan alinear y fundir.\n2. Una transición al sentarse y pararse que parezca un movimiento de cámara.\n3. La luz sigue la hora real de mi ciudad (amanecer, día, atardecer, noche) y la lámpara se prende sola de noche.\n4. Sonido ambiente suave, que se puede apagar.\n5. Al pasar el cursor, cada objeto se ilumina; un botón muestra todas las etiquetas.\n6. Todo el texto vive en un solo archivo (contenido.json), separado del diseño, para actualizarlo sin tocar el código.\n7. Publicado gratis en GitHub Pages, y que funcione bien en el celular.\n\nCÓMO TRABAJAMOS\n- Primero una maqueta navegable con fotos provisorias; después afinamos la animación y la interfaz; al final el contenido real y la publicación.\n- Muéstrame cada avance para corregir temprano.",
           "texto": "Copiar el prompt inicial",
           "tipo": "prompt"
         }
@@ -315,6 +377,13 @@
           "items": "Fotos de la misma habitación hechas con IA: de pie y sentado, de día y de noche\nLa luz sigue al sol real de Valparaíso\nEl sonido se genera en el navegador\nTodo el texto vive en un solo archivo",
           "tipo": "pasos",
           "titulo": "Cómo está hecho"
+        },
+        {
+          "fondo": "oscuro",
+          "imagen": "img/proyectos/de58403650fe39ca0ab89268b40921f4.jpg",
+          "texto": "Así se ve al compartir el enlace.",
+          "tipo": "imagen",
+          "titulo": "La habitación"
         }
       ],
       "ultimaVersion": "Diciembre 2026"
@@ -353,6 +422,26 @@
         {
           "fondo": "oscuro",
           "tipo": "portada"
+        },
+        {
+          "cifra": "11,4",
+          "fondo": "claro",
+          "texto": "El tercer país donde llega más temprano, antes que Estados Unidos, Francia o Argentina. Fuente: Sapien Labs, Global Mind Health 2025.",
+          "tipo": "cifra",
+          "titulo": "años: edad promedio del primer smartphone en Chile"
+        },
+        {
+          "cifra": "71 de 84",
+          "fondo": "oscuro",
+          "texto": "Y uno de los factores que mejor predice ese deterioro es el acceso temprano y desregulado al smartphone. Misma fuente.",
+          "tipo": "cifra",
+          "titulo": "el puesto de Chile en salud mental juvenil"
+        },
+        {
+          "fondo": "acento",
+          "texto": "Los jóvenes en Chile están en el 5% de países con vínculos familiares más fuertes. Las familias tienen un rol clave.",
+          "tipo": "texto",
+          "titulo": "Una fortaleza"
         }
       ],
       "ultimaVersion": "[Fecha o enlace]"

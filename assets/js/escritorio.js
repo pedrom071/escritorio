@@ -320,7 +320,9 @@ function slideHTML(sl, p){
   if (t === "portada") h = `<div class="k">${esc(cn)} · ${label}</div><h4>${esc(sl.titulo || p.name)}</h4><p>${esc(sl.texto || p.d)}</p>`;
   else if (t === "cifra") h = `<div class="big">${esc(sl.cifra || "")}</div><h5>${esc(sl.titulo || "")}</h5>${sl.texto ? `<p>${esc(sl.texto)}</p>` : ""}`;
   else if (t === "pasos") h = `<h4>${esc(sl.titulo || "")}</h4><ol>${String(sl.items || "").split("\n").filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
-  else if (t === "imagen") h = `${sl.titulo ? `<h5>${esc(sl.titulo)}</h5>` : ""}${img ? `<img src="${esc(img)}" alt="${esc(sl.texto || sl.titulo || p.name)}" loading="lazy">` : `<p class="dim">${esc(sl.texto || "")}</p>`}${img && sl.texto ? `<p class="cap">${esc(sl.texto)}</p>` : ""}`;
+  else if (t === "imagen") h = img
+    ? `<div class="tx">${sl.titulo ? `<h5>${esc(sl.titulo)}</h5>` : ""}${sl.texto ? `<p class="cap">${esc(sl.texto)}</p>` : ""}</div><figure><img src="${esc(img)}" alt="${esc(sl.texto || sl.titulo || p.name)}" loading="lazy"></figure>`
+    : `${sl.titulo ? `<h5>${esc(sl.titulo)}</h5>` : ""}<p class="dim">${esc(sl.texto || "")}</p>`;
   else if (t === "cita") h = `<blockquote>${esc(sl.titulo || "")}</blockquote>${sl.texto ? `<p class="cap">${esc(sl.texto)}</p>` : ""}`;
   else h = `<h4>${esc(sl.titulo || "")}</h4><p>${esc(sl.texto || "")}</p>`;
   return `<section class="pjs ${bg} t-${t}"><i class="bar"></i>${h}</section>`;

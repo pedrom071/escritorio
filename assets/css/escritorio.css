@@ -413,3 +413,12 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px}
 .lscreen .pj-foot .sui-act{min-height:34px;font-size:13.5px}
 @media (max-width:560px){.pjs h4{font-size:26px}.pjs .big{font-size:60px}.pjs{padding:7% 7%}.pjs p,.pjs ol{font-size:13px}}
 .sui-view .pjs p,.sui-view .pjs li{color:inherit}
+/* pantalla de imagen: texto corto a la izquierda, la maqueta a la derecha */
+.pjs.t-imagen:has(figure){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);align-items:center;gap:22px;padding:4% 4% 4% 5%}
+.pjs.t-imagen .tx{display:grid;gap:8px;align-content:center}
+.pjs.t-imagen figure{margin:0;min-width:0;height:100%;display:flex;align-items:center;justify-content:center}
+.pjs.t-imagen img{position:static;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.pjs.t-imagen h5{font-size:22px}
+.pjs.t-imagen .cap{font-size:13px;opacity:.75}
+.lscreen .pjs.t-imagen:has(figure){padding:16px 18px 16px 28px}
+@media (max-width:560px){.pjs.t-imagen:has(figure){grid-template-columns:1fr;gap:8px;align-content:center}.pjs.t-imagen figure{height:auto}}
