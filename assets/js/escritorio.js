@@ -169,7 +169,14 @@ function apply(now){
   near.style.filter = chair.cb > .05 ? `blur(${chair.cb.toFixed(2)}px)` : "none";
 }
 let idleMix = 0;
+/* el cuadro se dibuja siempre: si un detalle falla, la cámara y la luz siguen andando */
+let loopErr = false;
 function loop(now){
+  try { frame(now); }
+  catch (e) { if (!loopErr) { loopErr = true; console.error(e); } try { apply(now); } catch (_) {} }
+  requestAnimationFrame(loop);
+}
+function frame(now){
   idleMix += ((state.idle ? 1 : 0) - idleMix) * (state.idle ? .004 : .05);
   look.x += (look.tx - look.x) * .035;   /* más bajo = la mirada sigue al cursor con más calma */
   look.y += (look.ty - look.y) * .035;
@@ -184,7 +191,6 @@ function loop(now){
   sparkles[0].draw(state.seatS < .999 ? day : 0, state.seatS < .999 ? 1 - day : 0);
   sparkles[1].draw(state.seatS > .5 ? day : 0, state.seatS > .5 ? 1 - day : 0);
   drawEq();
-  requestAnimationFrame(loop);
 }
 const wait = (ms) => new Promise(r => setTimeout(r, reduce ? 0 : ms));
 function timeline(ms, fn){
@@ -371,12 +377,12 @@ function lampLevel(){ const { day } = lightAt(hourNow()); return lampOn() ? clam
 function updateClock(){ const t = fmt(liveHour()); document.querySelectorAll(".sui-clock").forEach(c => c.textContent = t); }
 function applyLight(){
   const h = hourNow(), { day, dusk, dim, lift } = lightAt(h), on = lampOn();
-  const set = (id, v) => { $(id).style.opacity = v.toFixed(3); };
+  const set = (id, v) => { const el = $(id); if (el) el.style.opacity = v.toFixed(3); };
   set("dayImg", day); set("dayChair", day); set("povDay", day);
   const fd = dim > .002 ? `brightness(${(1 - .42 * dim).toFixed(3)}) saturate(${(1 - .2 * dim).toFixed(3)}) sepia(${(.22 * dim).toFixed(3)})` : "none";
   const fn = lift > .002 ? `brightness(${(1 + .65 * lift).toFixed(3)}) saturate(${(1 - .22 * lift).toFixed(3)})` : "none";
-  ["dayImg", "dayChair", "povDay"].forEach(id => $(id).style.filter = fd);
-  ["nightImg", "nightChair", "povNight"].forEach(id => $(id).style.filter = fn);
+  ["dayImg", "dayChair", "povDay"].forEach(id => { const el = $(id); if (el) el.style.filter = fd; });
+  ["nightImg", "nightChair", "povNight"].forEach(id => { const el = $(id); if (el) el.style.filter = fn; });
   set("duskWash", dusk); set("povDusk", dusk);
   set("duskSky", dusk * .6); set("povDuskSky", dusk * .55);
   const glow = on ? 1 - .55 * day : 0, dk = on ? 0 : (1 - day) * .95;
@@ -410,7 +416,7 @@ function toggleLamp(){ state.lamp = !lampOn(); Sound.play("lamp"); applyLight();
 /* ================= polvo flotando en la luz de la lámpara ================= */
 class Motes {
   constructor(canvas, beam, col = "255,226,180", gain = 1, size = 1){
-    this.c = canvas; this.g = canvas.getContext("2d"); this.beam = beam; this.col = col; this.gain = gain; this.size = size; this.p = []; this.dirty = false;
+    this.c = canvas || document.createElement("canvas"); this.g = this.c.getContext("2d"); this.beam = beam; this.col = col; this.gain = gain; this.size = size; this.p = []; this.dirty = false;
     for (let i = 0; i < 46; i++) this.p.push(this.spawn(true));
   }
   spawn(any){
@@ -446,7 +452,7 @@ const motes = [ new Motes($("motesWide"), { x:65, y:54, rx:9, ry:19 }), new Mote
 const GLINTS = {"povDay":[[7.7,35.3],[5.1,39.1],[8.9,37.1],[5.8,48.6],[7.6,47.0],[10.2,41.5],[10.5,37.5],[0.2,44.5],[1.4,40.3],[8.6,44.8],[2.7,35.5],[7.6,44.8],[0.5,37.9],[3.2,41.9],[2.7,40.1],[9.7,47.7],[8.6,41.9],[7.6,40.1],[4.5,42.5],[7.0,39.7],[8.0,42.7],[2.3,46.2],[8.5,49.8],[2.2,34.3],[8.3,48.0],[4.4,33.4],[0.5,39.8],[2.6,33.1],[4.0,37.0],[6.0,41.9],[3.6,33.2],[6.4,44.9],[10.4,48.6],[5.4,40.5],[4.3,35.4],[5.1,34.3],[6.2,36.0],[9.6,44.1],[1.5,33.5],[6.2,49.6],[1.3,48.3],[1.9,35.9],[10.5,38.8],[1.3,36.4],[5.1,46.8],[10.3,44.1],[4.5,46.3],[2.4,38.1],[0.4,35.4],[1.1,41.5],[4.0,44.3],[8.1,36.1],[6.9,46.2],[5.1,37.9],[9.8,38.1],[1.0,43.9],[9.3,42.7],[3.6,34.3],[5.8,39.1],[5.9,46.4],[9.3,41.4],[8.5,46.6],[0.1,41.8],[7.1,34.0],[3.5,42.9],[8.8,39.9],[8.6,43.3],[7.8,41.2],[6.4,42.8],[3.0,49.7],[3.5,39.1],[3.1,43.9],[3.9,46.6],[2.6,41.7],[0.1,33.5],[10.0,45.6],[3.0,46.9],[0.7,49.5],[4.2,41.2],[0.2,27.1],[9.5,49.9],[0.5,47.2],[2.8,45.4],[5.9,37.4],[6.9,36.7],[0.1,48.9],[7.1,43.5],[7.9,46.0],[3.3,37.3],[2.1,39.4]],"povNight":[[4.0,29.4],[15.9,41.8],[8.0,30.6],[10.1,31.9],[9.3,30.9],[15.1,44.7],[6.8,30.6],[13.6,35.0],[11.2,31.6],[12.7,35.7],[5.3,30.6],[13.8,37.3],[14.6,31.4],[11.8,33.3],[1.5,29.8],[16.6,47.1],[15.1,40.1],[14.8,37.7],[9.2,27.0],[16.9,42.6],[12.6,38.9],[17.2,39.3],[16.6,45.0],[17.3,46.1],[2.3,30.7],[8.7,24.5],[8.8,33.1],[12.1,31.1],[17.2,35.3],[15.4,48.9],[12.7,34.2],[9.9,23.9],[11.2,35.5],[6.1,31.6],[17.4,44.6],[6.0,29.4],[9.7,28.7],[17.4,48.5],[3.6,30.9],[7.0,32.2],[2.4,29.2],[12.7,27.4],[17.0,50.2],[11.4,38.3],[17.2,40.9],[17.1,36.8],[10.6,34.5],[3.8,23.8],[9.7,33.6],[4.8,23.2],[2.1,24.3],[14.3,43.0],[0.2,30.5],[0.4,24.0],[5.6,24.7],[6.8,24.2],[12.2,37.1],[12.0,24.2],[17.2,31.6],[12.3,40.8],[7.8,24.0],[4.6,31.8],[14.3,39.9],[16.5,48.7],[12.6,29.9],[11.0,24.2],[15.7,50.3],[1.0,25.2],[6.3,22.9],[15.2,23.7]],"wideDay":[[6.7,43.6],[7.9,41.7],[9.0,51.1],[7.8,46.9],[7.2,40.9],[12.7,49.5],[9.5,44.4],[8.6,41.2],[7.0,42.5],[12.1,48.9],[7.2,45.9],[10.8,47.0],[8.1,49.4],[10.9,45.4],[8.8,52.9],[9.6,41.7],[8.9,55.3],[6.9,56.5],[5.2,41.6],[5.5,44.7],[8.2,51.5],[5.3,58.5],[11.4,50.7],[9.3,47.2],[5.8,48.9],[8.0,45.4],[14.0,49.4],[6.4,51.5],[8.8,49.9],[9.4,48.8],[11.7,47.8],[7.1,48.1],[13.2,42.8],[7.0,59.1],[8.1,55.0],[11.0,52.0],[12.3,42.8],[8.6,43.2],[12.1,44.1],[12.7,45.9],[11.2,43.1],[5.2,47.4],[10.0,43.0],[5.9,55.5],[9.5,56.0],[10.4,49.9],[11.8,52.6],[9.2,45.7],[5.8,46.3],[6.2,57.9],[5.8,53.9],[5.7,57.0],[6.7,46.9],[7.1,51.0],[9.9,52.1],[12.0,46.5],[7.6,44.2],[12.1,50.2],[10.7,53.4],[9.8,54.1]],"wideNight":[[21.4,48.1],[20.1,38.1],[14.6,37.7],[19.3,44.5],[8.6,36.5],[17.9,37.7],[5.1,36.1],[22.0,51.1],[12.2,37.1],[20.7,50.8],[16.1,37.7],[9.4,37.5],[18.9,41.7],[19.8,43.1],[22.9,54.6],[17.4,39.9],[18.2,45.3],[22.6,43.1],[15.2,34.0],[6.7,31.6],[22.5,56.9],[10.1,31.2],[22.6,45.7],[24.0,41.2],[7.7,35.9],[22.7,52.1],[20.7,46.4],[18.2,43.3],[13.9,36.4],[15.5,35.6],[17.0,42.7],[21.2,56.1],[10.7,36.8],[22.3,48.8],[6.0,36.2],[17.0,38.2],[15.6,39.1],[20.8,54.8],[11.4,38.2],[16.4,40.9],[20.5,44.1],[14.7,39.9],[22.0,54.7],[13.0,38.8],[11.2,35.2],[17.1,44.6],[14.7,31.7],[22.0,53.2],[15.7,31.2],[9.9,35.9],[17.7,31.4],[6.7,37.2],[17.9,46.8],[13.8,31.1],[23.2,50.4],[20.4,32.5],[21.2,37.9],[8.6,31.5],[16.8,31.5],[12.7,31.6],[18.3,34.3],[13.9,39.2],[18.4,40.5],[7.7,32.3],[22.6,38.2],[22.0,47.0],[15.5,40.6],[24.3,37.0],[19.3,46.6],[7.6,37.4]]};
 class Sparkles {
   constructor(canvas, sea, lights){
-    this.c = canvas; this.g = canvas.getContext("2d"); this.dirty = false; this.sea = sea; this.last = 0;
+    this.c = canvas || document.createElement("canvas"); this.g = this.c.getContext("2d"); this.dirty = false; this.sea = sea; this.last = 0;
     this.lights = lights.map(([x, y]) => ({ x, y, ph:Math.random() * 6.28, w:.35 + Math.random() * .9, s:.6 + Math.random() * .8 }));
     this.glit = Array.from({ length:sea.length ? 95 : 0 }, () => this.spawn(true));
   }
@@ -885,6 +891,8 @@ function bindInput(){
 
 /* ================= inicio ================= */
 async function main(){
+  /* red de seguridad: si algo impide la llegada, a los 8 s se muestra igual el escritorio, nítido */
+  setTimeout(() => { if (!arrived) { $("curtain")?.classList.add("gone"); fx.blur = 0; fx.bright = 1; pose = { ...POSES.seat }; } }, 8000);
   let content;
   try {
     const r = await fetch("contenido.json", { cache:"no-cache" });

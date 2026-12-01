@@ -15,6 +15,9 @@ Este es el sitio personal de Pedro Maiz ("Escritorio de Pedro Maiz"), un sitio e
 3. Prueba con `python3 -m http.server` y un navegador sin errores en consola.
 4. Commit con mensaje claro en español, por ejemplo "Agrega columna del 28 oct sobre la EOP".
 
+## Al cambiar el diseño (JS o CSS)
+- Sube la versión `?v=` de `escritorio.css` y `escritorio.js` en `index.html` (por ejemplo `?v=2026-12-01c`). Si no, el navegador puede mezclar el HTML nuevo con un JS o CSS antiguo guardado en caché, y la página queda pegada en negro o borrosa.
+
 ## Reglas
 - Nunca publicar información privada de Pedro (dirección, sueldo, salud, inversiones, búsqueda laboral) ni de terceros.
 - No inventar títulos, fechas ni enlaces: si falta un dato, pedirlo o dejar el pendiente entre corchetes.
