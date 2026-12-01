@@ -311,8 +311,8 @@ function arrival(){
 
 /* ================= interfaz del computador ================= */
 /* el computador: 8 proyectos destacados a la vista; el resto en "Ver más". Cada proyecto se abre como una serie de pantallas */
-const SLIDE_TYPES = new Set(["portada", "texto", "cifra", "pasos", "imagen", "cita"]);
-function slideHTML(sl, p){
+const SLIDE_TYPES = new Set(["portada", "texto", "cifra", "pasos", "imagen", "cita", "paso"]);
+function slideHTML(sl, p, step){
   const [cn] = CAT(p), [label] = STATUS[p.st], t = SLIDE_TYPES.has(sl.tipo) ? sl.tipo : "texto";
   const bg = ["oscuro", "claro", "acento"].includes(sl.fondo) ? sl.fondo : "oscuro";
   const img = typeof sl.imagen === "string" && /^(img\/|https:\/\/)/.test(sl.imagen) ? sl.imagen : "";
@@ -324,6 +324,7 @@ function slideHTML(sl, p){
     ? `<div class="tx">${sl.titulo ? `<h5>${esc(sl.titulo)}</h5>` : ""}${sl.texto ? `<p class="cap">${esc(sl.texto)}</p>` : ""}</div><figure><img src="${esc(img)}" alt="${esc(sl.texto || sl.titulo || p.name)}" loading="lazy"></figure>`
     : `${sl.titulo ? `<h5>${esc(sl.titulo)}</h5>` : ""}<p class="dim">${esc(sl.texto || "")}</p>`;
   else if (t === "cita") h = `<blockquote>${esc(sl.titulo || "")}</blockquote>${sl.texto ? `<p class="cap">${esc(sl.texto)}</p>` : ""}`;
+  else if (t === "paso") h = `<div class="k">Paso ${step.n} de ${step.total}</div><h4>${esc(sl.titulo || "")}</h4>${sl.texto ? `<p>${esc(sl.texto)}</p>` : ""}${sl.copiar ? `<div class="cpbox"><pre>${esc(sl.copiar)}</pre><button type="button" class="cp" data-cp="${step.i}">Copiar</button></div>` : ""}<button type="button" class="done" data-done="${step.n - 1}">Listo, siguiente →</button>`;
   else h = `<h4>${esc(sl.titulo || "")}</h4><p>${esc(sl.texto || "")}</p>`;
   return `<section class="pjs ${bg} t-${t}"><i class="bar"></i>${h}</section>`;
 }
@@ -367,7 +368,7 @@ function mountScreen(root){
     view.style.setProperty("--seal", cc);
     view.innerHTML = `<div class="pj-top"><button class="sui-back" type="button">← ${from === list ? "Más proyectos" : "Proyectos"}</button>
         <div class="sui-tags"><span class="seal">${esc(cn)}</span><span class="chip" style="color:${col}">${label}</span>${p.last ? `<span>${esc(p.last)}</span>` : ""}</div></div>
-      <div class="pj-deck" tabindex="0" aria-label="${esc(p.name)}: pantallas del proyecto">${slides.map(sl => slideHTML(sl, p)).join("")}</div>
+      <div class="pj-deck" tabindex="0" aria-label="${esc(p.name)}: pantallas del proyecto">${(() => { const total = slides.filter(x => x.tipo === "paso").length; let n = 0; return slides.map((sl, i) => slideHTML(sl, p, sl.tipo === "paso" ? { n:++n, total, i } : null)).join(""); })()}</div>
       ${slides.length > 1 ? `<div class="pj-nav"><button type="button" class="pj-prev" aria-label="Pantalla anterior">←</button><span class="pj-dots">${slides.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span><button type="button" class="pj-next" aria-label="Pantalla siguiente">→</button></div>` : ""}
       ${acts || p.how ? `<div class="pj-foot">${acts ? `<div class="sui-acts">${acts}</div>` : ""}${p.how ? `<p class="how"><b>Cómo lo hice.</b> ${esc(p.how)}</p>` : ""}</div>` : ""}`;
     view.querySelectorAll("button.sui-act").forEach(b => b.addEventListener("click", (ev) => {
@@ -383,6 +384,22 @@ function mountScreen(root){
     view.querySelector(".pj-next")?.addEventListener("click", (ev) => { ev.stopPropagation(); go(at() + 1); });
     deck.addEventListener("keydown", (ev) => { if (ev.key === "ArrowRight") { ev.preventDefault(); go(at() + 1); } if (ev.key === "ArrowLeft") { ev.preventDefault(); go(at() - 1); } });
     deck.addEventListener("scroll", () => { const i = at(); dots.forEach((d, j) => d.classList.toggle("on", j === i)); }, { passive:true });
+    /* guías: copiar cada comando y marcar los pasos hechos (se recuerda en este navegador) */
+    const key = "escritorio-guia-" + p.id; let done = [];
+    try { done = JSON.parse(store.get(key) || "[]"); } catch (e) {}
+    const stepSlides = [...deck.querySelectorAll(".pjs")].map((el, i) => ({ el, i })).filter(x => x.el.classList.contains("t-paso"));
+    const paint = () => stepSlides.forEach((x, k) => { const on = done.includes(k); x.el.classList.toggle("is-done", on); const b = x.el.querySelector(".done"); if (b) b.textContent = on ? "✓ Hecho · siguiente →" : "Listo, siguiente →"; if (dots[x.i]) dots[x.i].classList.toggle("ok", on); });
+    paint();
+    deck.querySelectorAll(".cp").forEach(b => b.addEventListener("click", (ev) => {
+      ev.stopPropagation(); Sound.play("key");
+      const txt = slides[+b.dataset.cp].copiar, ok = () => { b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = "Copiar", 1600); }, fail = () => toast("Selecciona el texto para copiarlo");
+      try { navigator.clipboard.writeText(txt).then(ok, fail); } catch (err) { fail(); }
+    }));
+    deck.querySelectorAll(".done").forEach(b => b.addEventListener("click", (ev) => {
+      ev.stopPropagation(); const k = +b.dataset.done;
+      if (!done.includes(k)) done.push(k); try { store.set(key, JSON.stringify(done)); } catch (e) {}
+      paint(); go(at() + 1);
+    }));
     show(view); view.scrollTop = 0; deck.scrollLeft = 0;
     const back = view.querySelector(".sui-back");
     back.addEventListener("click", (ev) => { ev.stopPropagation(); Sound.play("key"); show(from); btn.focus({ preventScroll:true }); });

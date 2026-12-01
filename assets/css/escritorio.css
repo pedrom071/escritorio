@@ -422,3 +422,15 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px}
 .pjs.t-imagen .cap{font-size:13px;opacity:.75}
 .lscreen .pjs.t-imagen:has(figure){padding:16px 18px 16px 28px}
 @media (max-width:560px){.pjs.t-imagen:has(figure){grid-template-columns:1fr;gap:8px;align-content:center}.pjs.t-imagen figure{height:auto}}
+
+/* guías paso a paso */
+.pjs.t-paso{justify-content:center}
+.pjs .cpbox{display:flex;align-items:stretch;gap:0;max-width:100%;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:10px;overflow:hidden}
+.pjs .cpbox pre{margin:0;flex:1;min-width:0;padding:10px 12px;font:12.5px/1.45 var(--f-mono);white-space:pre-wrap;word-break:break-word;max-height:150px;overflow:auto;background:color-mix(in srgb,currentColor 6%,transparent)}
+.pjs .cp{border:0;border-left:1px solid color-mix(in srgb,currentColor 22%,transparent);background:var(--seal);color:#120F0C;font:600 12.5px var(--f-body);padding:0 14px;cursor:pointer}
+.pjs .done{align-self:flex-start;margin-top:4px;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;font:500 13px var(--f-body);cursor:pointer;opacity:.85}
+.pjs .done:hover,.pjs .done:focus-visible{opacity:1;outline:none;background:color-mix(in srgb,currentColor 10%,transparent)}
+.pjs.is-done .done{border-color:var(--live);color:var(--live)}
+.pjs.claro.is-done .done{color:#2E7A4F;border-color:#2E7A4F}
+.pj-dots i.ok{background:var(--live)}
+.lscreen .pjs .cpbox pre{font-size:13.5px;max-height:120px}

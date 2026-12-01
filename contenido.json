@@ -483,6 +483,96 @@
         }
       ],
       "ultimaVersion": ""
+    },
+    {
+      "id": "guia-garmin",
+      "destacado": false,
+      "categoria": "guias",
+      "estado": "publicado",
+      "nombre": "Conecta tu Garmin con Claude",
+      "iniciales": "Gr",
+      "descripcion": "Una guía paso a paso para que Claude lea tus entrenamientos, sueño y pasos desde tu reloj, y te ayude a revisar tu semana.",
+      "mostrarComo": true,
+      "comoLoHice": "Así conecté mi reloj: un conector comunitario en Claude Desktop y una revisión automática cada semana.",
+      "acciones": [
+        {
+          "enlace": "https://github.com/Taxuspt/garmin_mcp",
+          "texto": "Ver el conector en GitHub",
+          "tipo": "codigo"
+        },
+        {
+          "enlace": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
+          "texto": "Guía oficial de conectores locales",
+          "tipo": "leer"
+        }
+      ],
+      "pantallas": [
+        {
+          "fondo": "oscuro",
+          "tipo": "portada"
+        },
+        {
+          "fondo": "acento",
+          "texto": "Usaremos un conector comunitario de código abierto: no es oficial de Garmin ni de Anthropic. Puede leer tu cuenta y también modificarla (por ejemplo, subir entrenamientos). Si quieres que solo lea, pídele a Claude que lo deje en modo de solo lectura.",
+          "tipo": "texto",
+          "titulo": "Antes de empezar"
+        },
+        {
+          "fondo": "claro",
+          "texto": "Claude Desktop en tu computador (Mac o Windows), tu cuenta de Garmin Connect con el reloj sincronizado y unos 15 minutos.",
+          "tipo": "paso",
+          "titulo": "Qué necesitas"
+        },
+        {
+          "copiar": "# Mac\ncurl -LsSf https://astral.sh/uv/install.sh | sh\n\n# Windows (PowerShell)\npowershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"",
+          "fondo": "oscuro",
+          "texto": "uv descarga y corre el conector sin que tengas que configurar Python. Abre la Terminal (Mac) o PowerShell (Windows) y pega la línea de tu sistema:",
+          "tipo": "paso",
+          "titulo": "Instala uv"
+        },
+        {
+          "copiar": "uvx --python 3.12 --from git+https://github.com/Taxuspt/garmin_mcp garmin-mcp-auth",
+          "fondo": "claro",
+          "texto": "Te pedirá tu correo, tu contraseña y el código de verificación si lo tienes activado. Tu contraseña no queda en Claude: se guarda un acceso en tu computador que dura unos 6 meses.",
+          "tipo": "paso",
+          "titulo": "Conecta tu cuenta de Garmin, una sola vez"
+        },
+        {
+          "copiar": "Mac:     ~/Library/Application Support/Claude/claude_desktop_config.json\nWindows: %APPDATA%\\Claude\\claude_desktop_config.json",
+          "fondo": "oscuro",
+          "texto": "En Claude Desktop, busca Configuración → Desarrollador → Editar configuración (según tu versión puede estar en Extensiones, dentro de la configuración avanzada). O abre el archivo directamente:",
+          "tipo": "paso",
+          "titulo": "Abre la configuración de Claude Desktop"
+        },
+        {
+          "copiar": "{\n  \"mcpServers\": {\n    \"garmin\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"--python\", \"3.12\",\n        \"--from\", \"git+https://github.com/Taxuspt/garmin_mcp\",\n        \"garmin-mcp\"\n      ]\n    }\n  }\n}",
+          "fondo": "claro",
+          "texto": "Pega este bloque y guarda. Si ya tenías otros conectores, agrega solo la parte de \"garmin\" dentro de \"mcpServers\".",
+          "tipo": "paso",
+          "titulo": "Agrega el conector"
+        },
+        {
+          "fondo": "oscuro",
+          "texto": "Cierra Claude Desktop por completo y ábrelo de nuevo. En un chat, toca el botón + y entra a Conectores: debería aparecer garmin. Si algo falla, pégale el error a Claude y te ayuda.",
+          "tipo": "paso",
+          "titulo": "Reinicia y revisa"
+        },
+        {
+          "copiar": "Revisa mis actividades de los últimos 14 días en Garmin y dime cuántos minutos estuve en zona 2 cada semana, cómo dormí en promedio y qué ajustarías la próxima semana.",
+          "fondo": "claro",
+          "texto": "Pídele algo concreto a tu reloj, por ejemplo:",
+          "tipo": "paso",
+          "titulo": "Pruébalo"
+        },
+        {
+          "copiar": "Crea una tarea programada que cada lunes a las 10:00 revise mi semana en Garmin (trotes, zonas de pulso, pasos, minutos activos y sueño), la compare con la anterior y me deje un panel simple con una sola recomendación.",
+          "fondo": "oscuro",
+          "texto": "Si tu Claude tiene tareas programadas, puedes pedirle una revisión automática cada semana. El computador debe estar encendido con Claude Desktop abierto.",
+          "tipo": "paso",
+          "titulo": "Déjalo andando solo"
+        }
+      ],
+      "ultimaVersion": "Diciembre 2026"
     }
   ],
   "secciones": {
@@ -731,6 +821,12 @@
       "nombre": "Ideas en camino",
       "color": "#8EA3E6",
       "descripcion": "Lo que todavía es idea."
+    },
+    {
+      "id": "guias",
+      "nombre": "Guías IA",
+      "color": "#A98BD9",
+      "descripcion": "Paso a paso para usar IA en cosas concretas."
     }
   ]
 }
