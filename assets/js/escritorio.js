@@ -11,12 +11,16 @@ const narrow = () => innerWidth <= 760;
 const store = { get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} } };
 
 /* ================= contenido: se carga desde contenido.json ================= */
-const STATUS = { idea:["Idea","var(--idea)"], desarrollo:["En desarrollo","var(--dev)"], validacion:["En validación","var(--val)"], activo:["Activo","var(--live)"] };
+const STATUS = { idea:["Idea","var(--idea)"], desarrollo:["En desarrollo","var(--dev)"], investigacion:["Investigando","var(--inv)"], validacion:["En validación","var(--val)"],
+  uso:["En uso","var(--live)"], activo:["Activo","var(--live)"], publicado:["Publicado","var(--val)"] };
+/* de dónde viene cada proyecto: marca el color del marco */
+const SEAL = { ia:["Con Claude","var(--seal-ia)"], piensa:["P!ensa","var(--seal-piensa)"], personal:["Personal","var(--seal-personal)"] };
 const LOOKS = { papel:"paper", cuaderno:"notebook", mapa:"route", vidrio:"glass", tarjeta:"card", pantalla:"screen" };
 let UPDATED = "", NOW = "", PROJECTS = [], SECTIONS = {}, OBJECTS = [], SECTION_KEYS = [], REDES = {};
 function useContent(c){
   UPDATED = c.actualizado || "";
-  PROJECTS = (c.proyectos || []).map(p => ({ id:p.id, mono:p.iniciales, color:p.color, name:p.nombre, tag:p.area, st:STATUS[p.estado] ? p.estado : "idea", d:p.descripcion, last:p.ultimaVersion || "" }));
+  PROJECTS = (c.proyectos || []).map(p => ({ id:p.id, mono:p.iniciales, name:p.nombre, tag:p.tipo || p.area || "", seal:SEAL[p.sello] ? p.sello : "personal",
+    st:STATUS[p.estado] ? p.estado : "idea", d:p.descripcion, how:p.comoLoHice || "", last:p.ultimaVersion || "", acts:p.acciones || [] }));
   SECTIONS = {};
   for (const [k, sec] of Object.entries(c.secciones || {})) SECTIONS[k] = {
     look:LOOKS[sec.estilo] || "paper", rot:sec.inclinacion, kicker:sec.etiqueta, title:sec.titulo, lead:sec.bajada,
@@ -305,15 +309,14 @@ function arrival(){
 /* ================= interfaz del computador ================= */
 function mountScreen(root){
   const apps = PROJECTS.map(p => {
-    const [label, col] = STATUS[p.st];
-    return `<button class="app" type="button" data-app="${p.id}"><span class="ic" style="background:${p.color}">${esc(p.mono)}</span><span>${esc(p.name)}</span><span class="st"><i style="background:${col}"></i>${label}</span></button>`;
+    const [label, col] = STATUS[p.st], [sl, sc] = SEAL[p.seal];
+    return `<button class="app" type="button" data-app="${p.id}" style="--seal:${sc}"><span class="top"><span class="ic">${esc(p.mono)}</span><span class="sl">${sl}</span></span><span class="nm">${esc(p.name)}</span><span class="st"><i style="background:${col}"></i>${label}</span></button>`;
   }).join("");
+  const legend = Object.values(SEAL).map(([l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join("");
   root.innerHTML = `<div class="sui-bar"><span><b>Pedro Maiz</b> · proyectos</span><span class="sui-clock">--:--</span></div>
     <div class="sui-main">
       <div class="sui-home">
-        <div class="sui-k">Hechos con Claude</div>
-        <div class="sui-h">Hola, soy <i>Pedro.</i></div>
-        <p class="sui-p">Estas son las cosas que he construido conversando con Claude. Abre cualquiera.</p>
+        <div class="sui-head"><div><div class="sui-k">Hechos con Claude y en P!ensa</div><div class="sui-h">Hola, soy <i>Pedro.</i></div></div><div class="sui-legend">${legend}</div></div>
         <div class="sui-apps">${apps}</div>
       </div>
       <div class="sui-view" hidden></div>
@@ -322,12 +325,24 @@ function mountScreen(root){
   root.querySelectorAll(".app").forEach(btn => btn.addEventListener("click", (e) => {
     e.stopPropagation(); Sound.play("key");
     const p = PROJECTS.find(x => x.id === btn.dataset.app); if (!p) return;
-    const [label, col] = STATUS[p.st];
+    const [label, col] = STATUS[p.st], [sl, sc] = SEAL[p.seal];
+    const acts = p.acts.map((a, i) => a.copiar
+      ? `<button class="sui-act" type="button" data-i="${i}">${esc(a.texto || "Copiar")}</button>`
+      : `<a class="sui-act" href="${esc(a.enlace || "#")}" target="_blank" rel="noopener">${esc(a.texto || "Abrir")} ↗</a>`).join("");
+    view.style.setProperty("--seal", sc);
     view.innerHTML = `<button class="sui-back" type="button">← Todos los proyectos</button>
+      <div class="sui-tags"><span class="seal">${sl}</span><span>${esc(p.tag)}</span><span class="chip" style="color:${col}">${label}</span></div>
       <h3>${esc(p.name)}</h3><p>${esc(p.d)}</p>
-      <span class="chip" style="color:${col}">${label}</span>
-      <dl><dt>Área</dt><dd>${esc(p.tag)}</dd><dt>Última versión</dt><dd>${esc(p.last || "—")}</dd></dl>`;
-    home.hidden = true; view.hidden = false;
+      ${p.how ? `<p class="how"><b>Cómo lo hice.</b> ${esc(p.how)}</p>` : ""}
+      ${acts ? `<div class="sui-acts">${acts}</div>` : ""}
+      ${p.last ? `<div class="sui-last">Última versión · ${esc(p.last)}</div>` : ""}`;
+    view.querySelectorAll("button.sui-act").forEach(b => b.addEventListener("click", (ev) => {
+      ev.stopPropagation(); Sound.play("key");
+      const txt = p.acts[+b.dataset.i].copiar, done = () => { b.dataset.ok = "1"; toast("Copiado"); setTimeout(() => delete b.dataset.ok, 1800); }, fail = () => toast("No se pudo copiar");
+      try { navigator.clipboard.writeText(txt).then(done, fail); } catch (err) { fail(); }
+    }));
+    view.querySelectorAll("a.sui-act").forEach(a => a.addEventListener("click", (ev) => ev.stopPropagation()));
+    home.hidden = true; view.hidden = false; view.scrollTop = 0;
     const back = view.querySelector(".sui-back");
     back.addEventListener("click", (ev) => { ev.stopPropagation(); Sound.play("key"); view.hidden = true; home.hidden = false; btn.focus({ preventScroll:true }); });
     back.focus({ preventScroll:true });

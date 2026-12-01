@@ -33,13 +33,20 @@ Claude edita `contenido.json`, lo prueba y sube el cambio. En uno o dos minutos 
 ### Un proyecto
 
 ```json
-{ "id": "volta", "iniciales": "Vo", "color": "#E3B262", "nombre": "VOLTA",
-  "area": "Emprendimiento", "estado": "desarrollo",
-  "descripcion": "Comprar, remodelar y vender departamentos…",
-  "ultimaVersion": "Marzo 2027" }
+{ "id": "polymarket", "iniciales": "Pm", "sello": "ia", "tipo": "Herramienta · Datos",
+  "estado": "desarrollo", "nombre": "Monitor de Polymarket",
+  "descripcion": "Qué es, en dos o tres líneas.",
+  "comoLoHice": "Una o dos líneas sobre el proceso.",
+  "acciones": [
+    { "tipo": "prompt", "texto": "Copiar el prompt", "copiar": "El texto que se copia…" },
+    { "tipo": "codigo", "texto": "Ver el código", "enlace": "https://github.com/…" }
+  ],
+  "ultimaVersion": "Noviembre 2026" }
 ```
 
-`estado` puede ser: `idea`, `desarrollo`, `validacion` o `activo`.
+- `sello` define el color del marco: `ia` (con Claude, coral), `piensa` (P!ensa, magenta) o `personal` (latón).
+- `estado` puede ser: `idea`, `desarrollo`, `investigacion`, `validacion`, `uso`, `activo` o `publicado`.
+- Cada acción es un botón: con `copiar` copia ese texto; con `enlace` abre la página. Si no hay acciones, deja `[]`.
 
 ### Una entrada de una sección (columna, línea del cuaderno, hito del recorrido…)
 
