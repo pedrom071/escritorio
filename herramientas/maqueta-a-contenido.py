@@ -85,7 +85,7 @@ for key, s in secciones.items():
     if s.get("notas", "").strip():
         notas.append(f"Sección «{s.get('titulo', key)}»: {s['notas'].strip()}")
     base = c["secciones"].get(key, {})
-    base.update({k: v for k, v in s.items() if k != "notas"})
+    base.update({k: v for k, v in s.items() if k not in ("notas", "editado")})
     c["secciones"][key] = base
 
 # el café usa las redes y el correo de General
