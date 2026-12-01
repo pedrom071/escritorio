@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pedrom071.github.io/escritorio/sitemap.xml

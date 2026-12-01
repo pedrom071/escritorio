@@ -800,7 +800,25 @@ function closeSection(silent){
 }
 
 /* ================= entrada del usuario ================= */
+/* mirar inclinando el teléfono: solo donde el navegador lo permite sin pedir permiso (Android).
+   En iPhone exigiría un aviso de permiso, así que ahí se mira arrastrando. */
+function bindTilt(){
+  const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!touchUI || reduce || iOS || !("DeviceOrientationEvent" in window)) return;
+  let base = null;
+  addEventListener("deviceorientation", (e) => {
+    if (e.gamma == null || e.beta == null || state.sel || drag) return;
+    const ang = (screen.orientation && screen.orientation.angle) || 0;
+    let x = e.gamma, y = e.beta;                                     /* en horizontal los ejes se cruzan */
+    if (ang === 90) { x = e.beta; y = -e.gamma; } else if (ang === 270 || ang === -90) { x = -e.beta; y = e.gamma; }
+    if (!base) base = { x, y };
+    base.x += (x - base.x) * .004; base.y += (y - base.y) * .004;   /* como sea que lo sostengas, eso pasa a ser "de frente" */
+    look.tx = clamp((x - base.x) / 28, -.5, .5);
+    look.ty = clamp((y - base.y) / 40, -.35, .35);
+  });
+}
 function bindInput(){
+  bindTilt();
   $("postureBtn").addEventListener("click", () => { Sound.play("tick"); if (state.phase === "seat") stand(); else sit(); });
   $("closeBtn").addEventListener("click", () => closeSection(false));
   $("backBtn").addEventListener("click", () => closeSection(false));
@@ -890,15 +908,30 @@ function bindInput(){
 }
 
 /* ================= inicio ================= */
+/* pantalla de carga: hora y luz de Valparaíso, cómo explorar y cuánto falta */
+const touchUI = matchMedia("(hover: none) and (pointer: coarse)").matches;
+function curtainIntro(){
+  const h = liveHour(), { day, dusk } = lightAt(h);
+  $("curTime").textContent = fmt(h);
+  $("curLight").textContent = day > .5 ? "de día" : dusk > .35 ? (h < 12 ? "amanece" : "atardece") : "de noche";
+  $("curHint").textContent = touchUI
+    ? "Explora: arrastra para mirar alrededor y toca lo que te llame la atención."
+    : "Explora: mueve el cursor para mirar alrededor y toca lo que te llame la atención.";
+  const imgs = [...document.querySelectorAll("#viewport img")];
+  const tick = () => { const n = imgs.filter(i => i.complete && i.naturalWidth).length; $("curBar").style.width = (12 + 88 * n / Math.max(1, imgs.length)).toFixed(0) + "%"; };
+  imgs.forEach(i => i.addEventListener("load", tick, { once:true })); tick();
+}
 async function main(){
+  const t0 = performance.now();
+  try { curtainIntro(); } catch (e) {}
   /* red de seguridad: si algo impide la llegada, a los 8 s se muestra igual el escritorio, nítido */
-  setTimeout(() => { if (!arrived) { $("curtain")?.classList.add("gone"); fx.blur = 0; fx.bright = 1; pose = { ...POSES.seat }; } }, 8000);
+  setTimeout(() => { if (!arrived) { $("curtain")?.classList.add("gone"); fx.blur = 0; fx.bright = 1; pose = { ...POSES.seat }; } }, 10000);
   let content;
   try {
     const r = await fetch("contenido.json", { cache:"no-cache" });
     content = await r.json();
   } catch (e) {
-    $("curtain").querySelector("span").textContent = "No se pudo cargar el contenido. Abre el sitio desde un servidor (ver README).";
+    $("curStatus").textContent = $("curHint").textContent = "No se pudo cargar el contenido. Abre el sitio desde un servidor (ver README).";
     return;
   }
   useContent(content);
@@ -915,12 +948,14 @@ async function main(){
   requestAnimationFrame(loop);
   /* llega cuando las fotos del escritorio están cargadas */
   let begun = false;
-  const go = () => {
+  const go = async () => {
     if (begun) return; begun = true;
+    $("curBar").style.width = "100%";
+    await wait(Math.max(350, 1500 - (performance.now() - t0)));          /* lo justo para leer la invitación */
     arrival().then(() => { const k = location.hash.slice(1); if (SECTIONS[k]) openSection(k); });
   };
   Promise.all([...document.querySelectorAll("#pov img")].map(img => img.decode ? img.decode().catch(() => {}) : Promise.resolve())).then(go);
-  setTimeout(go, 6000);
+  setTimeout(go, 7000);
 }
 main();
 })();
