@@ -321,13 +321,60 @@ function slideHTML(sl, p, step){
   else if (t === "cifra") h = `<div class="big">${esc(sl.cifra || "")}</div><h5>${esc(sl.titulo || "")}</h5>${sl.texto ? `<p>${esc(sl.texto)}</p>` : ""}`;
   else if (t === "pasos") h = `<h4>${esc(sl.titulo || "")}</h4><ol>${String(sl.items || "").split("\n").filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
   else if (t === "imagen") h = img
-    ? `<div class="tx">${sl.titulo ? `<h5>${esc(sl.titulo)}</h5>` : ""}${sl.texto ? `<p class="cap">${esc(sl.texto)}</p>` : ""}</div><figure><img src="${esc(img)}" alt="${esc(sl.texto || sl.titulo || p.name)}" loading="lazy"></figure>`
+    ? `<div class="tx">${sl.titulo ? `<h5>${esc(sl.titulo)}</h5>` : ""}${sl.texto ? `<p class="cap">${esc(sl.texto)}</p>` : ""}</div><figure><button type="button" class="zoom-img" aria-label="Ampliar: ${esc(sl.titulo || "imagen")}"><img src="${esc(img)}" alt="${esc(sl.texto || sl.titulo || p.name)}" loading="lazy"><span class="zoom-tag" aria-hidden="true">⤢ Ampliar</span></button></figure>`
     : `${sl.titulo ? `<h5>${esc(sl.titulo)}</h5>` : ""}<p class="dim">${esc(sl.texto || "")}</p>`;
   else if (t === "cita") h = `<blockquote>${esc(sl.titulo || "")}</blockquote>${sl.texto ? `<p class="cap">${esc(sl.texto)}</p>` : ""}`;
   else if (t === "paso") h = `<div class="k">Paso ${step.n} de ${step.total}</div><h4>${esc(sl.titulo || "")}</h4>${sl.texto ? `<p>${esc(sl.texto)}</p>` : ""}${sl.copiar ? `<div class="cpbox"><pre>${esc(sl.copiar)}</pre><button type="button" class="cp" data-cp="${step.i}">Copiar</button></div>` : ""}<button type="button" class="done" data-done="${step.n - 1}">Listo, siguiente →</button>`;
   else h = `<h4>${esc(sl.titulo || "")}</h4><p>${esc(sl.texto || "")}</p>`;
   return `<section class="pjs ${bg} t-${t}"><i class="bar"></i>${h}</section>`;
 }
+/* visor de imágenes: pantalla completa, pasa entre las imágenes del proyecto; en el celular vertical gira la imagen apaisada */
+let viewerEl = null;
+function openViewer(items, start, onClose){
+  if (!items.length) return;
+  closeViewer();
+  let i = start, rot = null;
+  const prevFocus = document.activeElement;
+  const v = document.createElement("div"); v.className = "viewer"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "Imagen ampliada");
+  v.innerHTML = `<div class="vw-top"><p class="vw-cap"></p><span class="vw-n"></span><button type="button" class="vw-btn vw-rot">Girar</button><button type="button" class="vw-btn vw-x">Cerrar ✕</button></div>
+    <div class="vw-stage"><img alt=""></div>
+    <div class="vw-nav"><button type="button" class="vw-btn vw-prev" aria-label="Imagen anterior">←</button><span class="vw-dots"></span><button type="button" class="vw-btn vw-next" aria-label="Imagen siguiente">→</button></div>`;
+  document.body.appendChild(v); viewerEl = v;
+  const img = v.querySelector("img"), stage = v.querySelector(".vw-stage");
+  const fit = () => {
+    const sw = stage.clientWidth, sh = stage.clientHeight, a = (img.naturalWidth || 16) / (img.naturalHeight || 9);
+    const auto = innerHeight > innerWidth && a > 1.15 && innerWidth <= 760;
+    const r = rot === null ? auto : rot;
+    v.classList.toggle("rot", r);
+    v.querySelector(".vw-rot").hidden = !(innerHeight > innerWidth && a > 1.15);
+    if (r) { const w = Math.min(sh, sw * a); img.style.width = w + "px"; img.style.height = (w / a) + "px"; }
+    else { const w = Math.min(sw, sh * a); img.style.width = w + "px"; img.style.height = (w / a) + "px"; }
+  };
+  const paint = () => {
+    const it = items[i];
+    img.onload = fit; img.src = it.src; img.alt = it.alt; if (img.complete) fit();
+    const cap = v.querySelector(".vw-cap"); cap.innerHTML = ""; if (it.title) { const b = document.createElement("b"); b.textContent = it.title; cap.appendChild(b); } if (it.text) cap.appendChild(document.createTextNode(it.text));
+    v.querySelector(".vw-n").textContent = items.length > 1 ? `${i + 1} de ${items.length}` : "";
+    v.querySelector(".vw-nav").hidden = items.length < 2;
+    v.querySelector(".vw-dots").innerHTML = items.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("");
+  };
+  const go = (d) => { i = (i + d + items.length) % items.length; Sound.play("page"); paint(); };
+  const close = () => { closeViewer(); if (onClose) onClose(items[i].slide); try { prevFocus && prevFocus.focus({ preventScroll:true }); } catch (e) {} };
+  v.querySelector(".vw-x").addEventListener("click", (e) => { e.stopPropagation(); close(); });
+  v.querySelector(".vw-prev").addEventListener("click", (e) => { e.stopPropagation(); go(-1); });
+  v.querySelector(".vw-next").addEventListener("click", (e) => { e.stopPropagation(); go(1); });
+  v.querySelector(".vw-rot").addEventListener("click", (e) => { e.stopPropagation(); rot = !v.classList.contains("rot"); fit(); });
+  v.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === v || e.target === stage) close(); });
+  let tx = null;
+  v.addEventListener("touchstart", (e) => { tx = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive:true });
+  v.addEventListener("touchend", (e) => { if (!tx || items.length < 2) return; const t = e.changedTouches[0], dx = t.clientX - tx[0], dy = t.clientY - tx[1]; const d = v.classList.contains("rot") ? dy : dx; if (Math.abs(d) > 50 && Math.abs(d) > Math.abs(v.classList.contains("rot") ? dx : dy)) go(d < 0 ? 1 : -1); tx = null; }, { passive:true });
+  v._key = (e) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); close(); } else if (e.key === "ArrowRight") { e.stopPropagation(); e.preventDefault(); go(1); } else if (e.key === "ArrowLeft") { e.stopPropagation(); e.preventDefault(); go(-1); } };
+  v._fit = () => fit();
+  addEventListener("keydown", v._key, true); addEventListener("resize", v._fit);
+  paint(); v.querySelector(".vw-x").focus({ preventScroll:true });
+}
+function closeViewer(){ if (!viewerEl) return; removeEventListener("keydown", viewerEl._key, true); removeEventListener("resize", viewerEl._fit); viewerEl.remove(); viewerEl = null; }
+
 function mountScreen(root){
   const feat = PROJECTS.filter(p => p.feat).slice(0, 8), more = PROJECTS.filter(p => !feat.includes(p));
   const tile = (p) => {
@@ -406,6 +453,12 @@ function mountScreen(root){
       ev.stopPropagation(); const k = +b.dataset.done;
       if (!done.includes(k)) done.push(k); try { store.set(key, JSON.stringify(done)); } catch (e) {}
       paint(); go(at() + 1);
+    }));
+    const pics = slides.map((sl, i) => ({ sl, i })).filter(x => x.sl.tipo === "imagen" && typeof x.sl.imagen === "string" && /^(img\/|https:\/\/)/.test(x.sl.imagen));
+    deck.querySelectorAll(".zoom-img").forEach((b) => b.addEventListener("click", (ev) => {
+      ev.stopPropagation(); Sound.play("page");
+      const i = [...deck.querySelectorAll(".pjs")].indexOf(b.closest(".pjs"));
+      openViewer(pics.map(x => ({ src:x.sl.imagen, title:x.sl.titulo || "", text:x.sl.texto || "", alt:x.sl.texto || x.sl.titulo || p.name, slide:x.i })), Math.max(0, pics.findIndex(x => x.i === i)), (slide) => { deck.scrollLeft = slide * deck.clientWidth; });
     }));
     show(view); view.scrollTop = 0; deck.scrollLeft = 0;
     const back = view.querySelector(".sui-back");

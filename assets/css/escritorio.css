@@ -413,15 +413,36 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px}
 .lscreen .pj-foot .sui-act{min-height:34px;font-size:13.5px}
 @media (max-width:560px){.pjs h4{font-size:26px}.pjs .big{font-size:60px}.pjs{padding:7% 7%}.pjs p,.pjs ol{font-size:13px}}
 .sui-view .pjs p,.sui-view .pjs li{color:inherit}
-/* pantalla de imagen: texto corto a la izquierda, la maqueta a la derecha */
-.pjs.t-imagen:has(figure){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);align-items:center;gap:22px;padding:4% 4% 4% 5%}
-.pjs.t-imagen .tx{display:grid;gap:8px;align-content:center}
-.pjs.t-imagen figure{margin:0;min-width:0;height:100%;display:flex;align-items:center;justify-content:center}
-.pjs.t-imagen img{position:static;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+/* pantalla de imagen: el título y el pie arriba, la maqueta grande debajo; al tocarla se amplía */
+.pjs.t-imagen:has(figure){display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:10px;padding:3.5% 4% 3% 5%}
+.pjs.t-imagen .tx{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.pjs.t-imagen figure{margin:0;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.zoom-img{position:relative;display:block;max-width:100%;max-height:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;color:inherit}
+.pjs.t-imagen img{position:static;display:block;max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.zoom-tag{position:absolute;right:10px;bottom:10px;padding:5px 10px;border-radius:999px;background:rgba(10,13,20,.78);color:#F4F6FA;font:500 11px var(--f-mono);letter-spacing:.06em;opacity:.85;transition:opacity .2s}
+.zoom-img:hover .zoom-tag,.zoom-img:focus-visible .zoom-tag{opacity:1}
 .pjs.t-imagen h5{font-size:22px}
 .pjs.t-imagen .cap{font-size:13px;opacity:.75}
-.lscreen .pjs.t-imagen:has(figure){padding:16px 18px 16px 28px}
-@media (max-width:560px){.pjs.t-imagen:has(figure){grid-template-columns:1fr;gap:8px;align-content:center}.pjs.t-imagen figure{height:auto}}
+.lscreen .pjs.t-imagen:has(figure){padding:16px 22px 14px 28px}
+@media (max-width:560px){.pjs.t-imagen:has(figure){padding:5% 5% 4% 6%}.pjs.t-imagen img{height:auto}.zoom-img{height:auto}.zoom-tag{right:6px;bottom:6px;font-size:10px;padding:4px 8px}}
+
+/* visor de imágenes a pantalla completa */
+.viewer{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#07080B;color:#EEF1F6;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);animation:vwIn .25s ease both}
+@keyframes vwIn{from{opacity:0}}
+.vw-top{display:flex;align-items:center;gap:10px 14px;padding:12px max(16px,env(safe-area-inset-left,0px)) 10px}
+.vw-cap{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.4;color:#C9D2E2}
+.vw-cap b{margin-right:10px;font:400 22px/1.1 var(--f-display);color:#F6F8FC}
+.vw-n{font:500 11px var(--f-mono);color:#8F9BB2;white-space:nowrap}
+.vw-btn{min-height:38px;min-width:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(160,180,220,.3);background:rgba(16,21,33,.85);color:#EEF1F6;font:500 12px var(--f-mono);letter-spacing:.04em;cursor:pointer}
+.vw-btn:hover,.vw-btn:focus-visible{border-color:var(--brass);outline:none}
+.vw-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 16px 8px;overflow:hidden}
+.vw-stage img{display:block;max-width:none;max-height:none;flex:none;object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:transform .35s var(--ease-out)}
+.viewer.rot .vw-stage img{transform:rotate(90deg)}
+.vw-nav{display:flex;align-items:center;justify-content:center;gap:16px;padding:6px 16px 16px}
+.vw-dots{display:flex;gap:7px}
+.vw-dots i{width:7px;height:7px;border-radius:50%;background:rgba(160,180,220,.3)}
+.vw-dots i.on{background:var(--brass)}
+@media (max-width:760px){.vw-top{flex-wrap:wrap}.vw-cap{flex-basis:100%;order:3}.vw-cap b{font-size:18px}.vw-n{margin-right:auto}.vw-stage{padding:4px 8px}}
 
 /* guías paso a paso */
 .pjs.t-paso{justify-content:center}
