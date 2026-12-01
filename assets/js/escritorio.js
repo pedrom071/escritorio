@@ -454,13 +454,13 @@ class Sparkles {
   constructor(canvas, sea, lights){
     this.c = canvas || document.createElement("canvas"); this.g = this.c.getContext("2d"); this.dirty = false; this.sea = sea; this.last = 0;
     this.lights = lights.map(([x, y]) => ({ x, y, ph:Math.random() * 6.28, w:.35 + Math.random() * .9, s:.6 + Math.random() * .8 }));
-    this.glit = Array.from({ length:sea.length ? 95 : 0 }, () => this.spawn(true));
+    this.glit = Array.from({ length:sea.length ? 72 : 0 }, () => this.spawn(true));
   }
   /* un reflejo de sol en el agua: un trazo fino y horizontal que aparece y se va en menos de un segundo */
   spawn(any){
     const [bx, by] = this.sea[Math.floor(Math.random() * this.sea.length)];
-    return { x:bx + (Math.random() - .5) * 1.6, y:by + (Math.random() - .5) * 1.2, life:any ? Math.random() * 2 - 1 : -Math.random() * .9,
-      dur:1.1 + Math.random() * 1.5, len:3 + Math.random() * 5, a:.55 + Math.random() * .45, vx:(Math.random() - .5) * .25 };
+    return { x:bx + (Math.random() - .5) * 1.6, y:by + (Math.random() - .5) * 1.2, life:any ? Math.random() * 2 - 1 : -Math.random() * .6,
+      dur:2.4 + Math.random() * 2.6, len:3 + Math.random() * 5, a:.5 + Math.random() * .45, vx:(Math.random() - .5) * .12 };
   }
   resize(sw, sh){ this.c.width = Math.max(1, Math.round(sw * .75)); this.c.height = Math.max(1, Math.round(sh * .75)); this.k = sw / 1680; }
   draw(day, night){
@@ -473,7 +473,7 @@ class Sparkles {
       if (p.life > 1) { this.glit[i] = this.spawn(false); continue; }
       if (p.life < 0) continue;
       p.x += p.vx * dt;                                              /* se deslizan apenas, como el agua */
-      const e = Math.sin(Math.PI * p.life), v = e * e * e * p.a * day;
+      const e = Math.sin(Math.PI * p.life), v = Math.pow(e, 2.4) * p.a * day;
       const x = p.x * W, y = p.y * H, L = p.len * k, T = Math.max(1, 1.4 * k);
       g.fillStyle = `rgba(252,254,255,${Math.min(1, v * 1.1).toFixed(3)})`; g.fillRect(x - L / 2, y - T / 2, L, T);
       g.fillStyle = `rgba(235,245,255,${(v * .22).toFixed(3)})`; g.fillRect(x - L * .9, y - T * 1.4, L * 1.8, T * 2.8);
