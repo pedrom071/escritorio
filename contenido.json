@@ -132,10 +132,24 @@
         },
         {
           "fondo": "oscuro",
-          "imagen": "img/proyectos/d309cc0248feeb854b24d7a8ad425144.jpg",
-          "texto": "Maqueta con mercados ficticios.",
+          "imagen": "img/proyectos/6577c198a556337d7a07ad52a41fa696.jpg",
+          "texto": "Resumen: estado, alertas por día y las últimas que llegan al celular. Datos de ejemplo.",
           "tipo": "imagen",
           "titulo": "El panel"
+        },
+        {
+          "fondo": "oscuro",
+          "imagen": "img/proyectos/2e883c6992102cf56a8995fa3ef39114.jpg",
+          "texto": "Cómo se movió el precio y qué habría pasado con cada apuesta. Mercados ficticios.",
+          "tipo": "imagen",
+          "titulo": "Una alerta, en detalle"
+        },
+        {
+          "fondo": "oscuro",
+          "imagen": "img/proyectos/373962f6b58d4c9276da7398ae099e03.jpg",
+          "texto": "Resultado simulado por estrategia y plazo, en %. Sin dinero real.",
+          "tipo": "imagen",
+          "titulo": "¿Funciona?"
         }
       ],
       "ultimaVersion": "Noviembre 2026"
@@ -170,8 +184,22 @@
         },
         {
           "fondo": "claro",
-          "imagen": "img/proyectos/4537fb8e60e1232c3cbd109fdca8d93d.jpg",
-          "texto": "Ejemplo de la estructura, sin datos reales.",
+          "imagen": "img/proyectos/421540ebe4c1149f0d7a7f223eb4fa25.jpg",
+          "texto": "Resumen de la cuenta, alarmas según mis reglas y rendimiento sin contar aportes. Cuenta de ejemplo.",
+          "tipo": "imagen",
+          "titulo": "El panel"
+        },
+        {
+          "fondo": "claro",
+          "imagen": "img/proyectos/700b7de108bc39e430eec9884a34befa.jpg",
+          "texto": "Cuánto pesa cada grupo, qué falta y en qué se invertiría el próximo aporte, sin vender.",
+          "tipo": "imagen",
+          "titulo": "Objetivo vs. hoy"
+        },
+        {
+          "fondo": "claro",
+          "imagen": "img/proyectos/43c638ffcf7096d80577037947dbb6c0.jpg",
+          "texto": "Propuestas que apruebo o rechazo, el resumen del viernes y las preguntas antes de decidir.",
           "tipo": "imagen",
           "titulo": "La revisión semanal"
         }
