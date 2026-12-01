@@ -60,10 +60,6 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .fx{position:absolute;inset:0;pointer-events:none;transition:opacity 1.2s ease}
 .fx.fast{transition-duration:.55s}
 .motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
-/* rayo de sol desde la ventana hacia el escritorio */
-.sun{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:var(--sun,0);
-  background:linear-gradient(118deg,rgba(255,244,215,0) 4%,rgba(255,244,215,.24) 14%,rgba(255,238,200,.34) 22%,rgba(255,236,196,.16) 34%,rgba(255,236,196,0) 48%);
-  -webkit-mask-image:linear-gradient(180deg,#000 20%,rgba(0,0,0,.35) 95%);mask-image:linear-gradient(180deg,#000 20%,rgba(0,0,0,.35) 95%)}
 .chairimg{left:0;top:52.966%;width:28.571%;height:47.034%}
 .pov{visibility:hidden;opacity:0}
 .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
