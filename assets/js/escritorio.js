@@ -44,7 +44,7 @@ const WIDE = {
   recomendaciones:{ x:27, y:76.3, w:12.3, h:6.8 },
   "sobre-mi":{ x:56.5, y:60.6, w:14.9, h:10.2 },
   herramientas:{ x:76.2, y:59.9, w:4.5, h:13.2 },
-  escuchando:{ x:69, y:35.5, w:7.4, h:15.5 },
+  escuchando:{ x:68.5, y:34, w:9.5, h:17.5 },
   lampara:{ x:61.9, y:19, w:9.2, h:18 }
 };
 const SEATED = {
